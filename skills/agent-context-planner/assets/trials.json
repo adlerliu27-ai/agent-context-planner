@@ -1,0 +1,62 @@
+[
+  {
+    "trial": "read",
+    "arm": "off",
+    "correct": true,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 600,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  },
+  {
+    "trial": "read",
+    "arm": "form",
+    "correct": true,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 660,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  },
+  {
+    "trial": "read",
+    "arm": "focus",
+    "correct": true,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 820,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  },
+  {
+    "trial": "review",
+    "arm": "off",
+    "correct": true,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 1800,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  },
+  {
+    "trial": "review",
+    "arm": "form",
+    "correct": false,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 1300,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  },
+  {
+    "trial": "review",
+    "arm": "focus",
+    "correct": true,
+    "cited": true,
+    "allowed": true,
+    "input_tokens": 1070,
+    "cached_input_tokens": 400,
+    "output_tokens": 100
+  }
+]

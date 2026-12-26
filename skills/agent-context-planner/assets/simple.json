@@ -1,0 +1,12 @@
+{
+  "goal": "给读者核算同批主调用费用的降幅",
+  "question": "以 A 为基数，B 下降了多少？",
+  "done": "给出 (A - B) / A 的百分比和原始字段，A 为零时标为不可计算",
+  "steps": ["按给定字段和固定公式计算"],
+  "decision": null,
+  "read": ["main"],
+  "budget": {"limit": 500, "fixed": 240, "reserve": 160},
+  "sources": [
+    {"id": "main", "locator": "cases/audit/main.json#/rows/0", "revision": "v1", "need": "required", "size": 60}
+  ]
+}

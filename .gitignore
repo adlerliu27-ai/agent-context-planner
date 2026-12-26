@@ -1,0 +1,14 @@
+.local/
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env
+.env.*
+*.log
+.agents/
+.codex/
+*.zip
+*.jsonl
+*.pem
+*.key

@@ -1,0 +1,12 @@
+{
+  "scope": "同批任务的单位成功成本比较",
+  "lesson": "以达到验收标准的任务数为分母，不能用尝试次数代替。",
+  "condition": "任务批次和验收标准一致，成功数大于零",
+  "locator": "cases/audit/outcomes.json#/detail",
+  "revision": "v1",
+  "checked_on": "2026-12-26",
+  "review_on": "2027-03-26",
+  "reusable": true,
+  "sensitive": false,
+  "conflict": false
+}

@@ -1,0 +1,29 @@
+# Sharing safely · 分享前检查
+
+[English home](README.md) · [中文首页](README.zh-CN.md) · [Licensing](SOURCES.md)
+
+## What leaves the machine?
+
+The exercises and installer run locally. They make no model requests, use no API keys and do not send checkpoints to a service. A host assistant may process material supplied to it under its own settings. Opening an external reference contacts that site. The offline examples require neither action.
+
+| Keep private · 私有 | Intended for review · 可供复核 |
+| --- | --- |
+| Conversations, personal paths, access records, private course files, account windows · 对话、个人路径、授权、课程原件和账户读数 | Original lessons, fictional cases and code · 原创课程、虚构案例和代码 |
+| Checkpoints, receipts, tool traces, individual trial logs · 检查点、回执、工具轨迹和逐次日志 | Anonymous pilot totals and limitations · 匿名实验汇总与边界 |
+| Drafts, local notes, credentials and personal examples · 草稿、个人实例与凭据 | Shipped examples, tests, source links and license notices · 随包样例、测试、来源链接与许可声明 |
+
+## Before distributing
+
+1. Prefer a new directory populated from the reviewed file list. Never upload the whole working tree. Keep hidden state directories, environment files, untracked examples, caches and logs outside the distribution. Inspect the actual ZIP entries and their contents. Ignore rules cannot sanitize an archive or remove tracked files.
+2. Treat JSON handoffs as plaintext. Use a trusted, private, unsynced local store per user. Keep credentials and raw private text out of input objects. Consent and scope must be checked each session. Fingerprints detect changes but do not authenticate authors or encrypt files.
+3. Review output before sharing. Shell history, terminal captures and CI logs can retain paths or quoted data. Knowledge candidate filtering is only a heuristic. An installed project Skill may be tracked by that project's version control.
+4. Compare the archive hashes to the accompanying local checksum list after copying. A checksum detects a changed file. Identity verification requires a separate trusted channel. If unexpected content appears, stop and inspect a separate copy before proceeding.
+
+## 中文说明
+
+离线实验和安装脚本不调用模型、不上传检查点、不需要凭据。打开外链或将资料交给宿主助手会进入各自的处理流程，请另行核准范围。
+
+1. 只从审核清单构建干净副本，检查压缩包实际条目与正文。不要分享整个工作目录。忽略规则无法从已有压缩包或已跟踪文件中清除内容。
+2. 状态采用明文 JSON。按用户分开保存到可信、私有且不参与同步的位置。每轮重新核准权限，文件指纹只能检查变化。不要把凭据、私人原文或完整对话放入输入。
+3. 检查终端历史、日志和知识候选。项目级安装可能成为目标项目的版本控制内容。关键词筛查可能漏检，需要人工复核。
+4. 复制后核对随附 SHA-256 清单。摘要不能验证发布者身份。发现意外内容时暂停分发，保留原件并在隔离副本核查。

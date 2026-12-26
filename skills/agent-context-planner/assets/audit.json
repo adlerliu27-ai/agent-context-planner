@@ -1,0 +1,16 @@
+{
+  "goal": "向报告读者解释压缩节省 24% 的适用口径，成功率不能降低",
+  "question": "加入摘要费和回查费后，每个成功任务的成本是否下降？",
+  "done": "同一批任务下列明主调用、总成本、成功数与单位成功成本，逐项标注来源和版本",
+  "steps": ["确认指标与任务批次", "定位缺项并处理版本冲突", "用程序复算并解释差异"],
+  "decision": "若费用口径或版本冲突，根据证据决定回查哪项记录，仍无法消解时停止",
+  "read": ["main", "summary", "retrieval", "outcomes", "history"],
+  "budget": {"limit": 1000, "fixed": 400, "reserve": 300},
+  "sources": [
+    {"id": "history", "locator": "cases/audit/history.json#/detail", "revision": "v1", "need": "later", "size": 3000},
+    {"id": "main", "locator": "cases/audit/main.json#/rows/0", "revision": "v1", "checked": "v1", "fact": "主调用 A 1000、B 760。24% 只针对主调用", "need": "required", "size": 60},
+    {"id": "summary", "locator": "cases/audit/summary.json#/rows/0", "revision": "v1", "need": "required", "size": 60},
+    {"id": "retrieval", "locator": "cases/audit/retrieval.json#/rows/0", "revision": "v1", "need": "required", "size": 60},
+    {"id": "outcomes", "locator": "cases/audit/outcomes.json#/rows/0", "revision": "v1", "need": "required", "size": 80}
+  ]
+}

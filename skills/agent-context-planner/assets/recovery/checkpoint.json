@@ -1,0 +1,12 @@
+{
+  "reason": "quota",
+  "facts": {
+    "main": {
+      "note": "主项金额为 100 元。",
+      "sha256": "f3aa480e1f0262f82763f2ef89f982b82ae8db0a2d000ba02656828890674ad7"
+    }
+  },
+  "questions": ["手续费是多少元？"],
+  "next": "核对手续费的金额和单位。",
+  "effects": {}
+}

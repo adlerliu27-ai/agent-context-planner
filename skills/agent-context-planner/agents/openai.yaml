@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Context Planner"
+  short_description: "Plan agent tasks, verify evidence, and resume work"
+  default_prompt: "Use $agent-context-planner to review this task and choose the next evidence to check."

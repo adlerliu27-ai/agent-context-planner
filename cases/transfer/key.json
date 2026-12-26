@@ -1,0 +1,15 @@
+{
+  "count": {
+    "status": "ok", "selected": 36,
+    "refs": ["catalog.md#L4@v1"]
+  },
+  "display": {
+    "status": "ok", "selected": 36, "old_frames": 28, "frames": 30,
+    "per_frame": 1, "off_wall": 6,
+    "refs": ["catalog.md#L4@v1", "hall.md#L3@v1", "correction.md#L3@v2"]
+  },
+  "attendance": {
+    "status": "insufficient", "invitations": 80, "missing": "attendance",
+    "refs": ["guests.md#L3@v1", "guests.md#L5@v1"]
+  }
+}

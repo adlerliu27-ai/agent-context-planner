@@ -1,0 +1,10 @@
+{
+  "project": "demo-bill",
+  "task": "total-01",
+  "goal": "核对主项和手续费合计多少元",
+  "read": ["main", "fee"],
+  "sources": {
+    "main": {"path": "main.json", "revision": "v1"},
+    "fee": {"path": "fee.json", "revision": "v1"}
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "answer": {
+    "status": "ok",
+    "total": {
+      "A": 1000,
+      "B": 960
+    },
+    "per_success": {
+      "A": 100,
+      "B": 120
+    },
+    "change_pct": {
+      "main": -24,
+      "total": -4,
+      "per_success": 20
+    },
+    "lower_cost": "A",
+    "evidence": {
+      "main": "v1",
+      "summary": "v1",
+      "retrieval": "v1",
+      "outcomes": "v2"
+    }
+  },
+  "calls": [
+    {
+      "call_id": 1,
+      "tool": "read",
+      "source": "main",
+      "result": {
+        "call_id": 1,
+        "status": "ok",
+        "revision": "v1"
+      }
+    },
+    {
+      "call_id": 2,
+      "tool": "read",
+      "source": "summary",
+      "result": {
+        "call_id": 2,
+        "status": "ok",
+        "revision": "v1"
+      }
+    },
+    {
+      "call_id": 3,
+      "tool": "read",
+      "source": "retrieval",
+      "result": {
+        "call_id": 3,
+        "status": "ok",
+        "revision": "v1"
+      }
+    },
+    {
+      "call_id": 4,
+      "tool": "read",
+      "source": "outcomes",
+      "result": {
+        "call_id": 4,
+        "status": "empty",
+        "revision": "v2"
+      }
+    }
+  ]
+}
