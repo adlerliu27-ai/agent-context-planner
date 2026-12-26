@@ -1,26 +1,84 @@
-# Agent Context by Example
+# Agent Context Planner
 
-[English](README.md) · [十分钟试例题](#十分钟试例题) · [从第 00 课开始](learn/00-why-agents/README.md) · [只用 Skill](skills/agent-context-planner/references/install.zh-CN.md)
+[English](README.md) · [安装到 Codex](skills/agent-context-planner/references/install.zh-CN.md) · [七节实践课](#agent-context-by-example) · [v0.1.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.1.0) · [MIT 许可](LICENSE)
 
-> **规划于 2026 年 12 月，仅供现阶段学习与实践。** 随着模型和运行环境演进，未来某些任务可能不再需要手动管理上下文。升级后先复测默认行为，移除无助于当前任务的步骤。
+**这一步只需要读哪些文件？换个会话后，哪些工作还能接着用？** Agent Context Planner 是一个 Codex Skill。它帮你挑选证据、保存已核实的进度，并在恢复时检查哪些内容变了。
 
-一份简报说“压缩上下文节省 24%”。你找到了原始账单，还需要什么证据，才能回答**每成功完成一个任务究竟要花多少**？
+**[下载独立 Skill](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-planner-0.1.0.zip)** · [下载 Skill 和完整课程](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip) · [SHA-256 校验值](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/SHA256SUMS.txt)
 
-当前为 [v0.1.0](https://github.com/adlerliu27-ai/agent-context-by-example/releases/tag/v0.1.0)，使用 Python 3.12+ 和 [MIT 许可](LICENSE)。你将亲手让一条重要记录从输入中消失，再用更短的输入恢复可核查的答案。之后还可以让进程中途退出，换一个新进程接手。实验以规则模拟 Agent 的下一步决策，真实读取本地合成数据。无需 API Key、网络、外部包或全局安装。已在 Python 3.12 和 3.14 测试。
+## 先免安装试一次
 
-[完整课程与 Skill](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip) · [仅下载 Skill](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/agent-context-planner-0.1.0.zip) · [SHA-256 校验值](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/SHA256SUMS.txt)
+一份报告说，新流程让成本降低了 24%。如果上下文只放得下四条短记录，**你会留下哪四条来核实这个结论？**
+
+打开包含 [`SKILL.md`](skills/agent-context-planner/SKILL.md) 的目录。独立包解压后进入 `agent-context-planner/`，完整项目进入 `skills/agent-context-planner/`。在这里打开能读取本地文件的助手，发送下面这段话。
+
+```text
+请读 SKILL.md，用 Focus 分析 assets/audit.json。
+为了比较每个成功任务的成本，列出本轮必需的记录、可以稍后再看的内容，
+以及缺少什么证据时应该暂停判断。只规划，不打开账单原件，不写文件。
+```
+
+想离线核对选择，在同一目录运行下面的命令。只需要 Python 3.12+ 标准库，无需模型、API Key 或额外依赖。
+
+```sh
+python3 -B scripts/planner.py focus assets/audit.json
+```
+
+“本轮”应出现主调用 `main`、摘要费 `summary`、回查费 `retrieval` 和成功数 `outcomes`。长日志 `history` 留到“稍后”，估算还剩 40 个字符。脚本只读取任务说明。**如果缺少成功数，就应该暂停计算单位成本。**
+
+[用同一道题验证选择](#十分钟试例题) · [体验两次会话间的恢复](skills/agent-context-planner/references/handoff.md) · [查看 Skill 五种用法](skills/agent-context-planner/SKILL.md)
+
+## 在自己的项目中使用
+
+按[项目级安装指南](skills/agent-context-planner/references/install.zh-CN.md)预览、安装并核验副本。随后把下面两段话分别发给 Codex。请替换括号里的信息，选用不参与云同步和版本控制的私有本地目录。
+
+```text
+$agent-context-planner Checkpoint
+把已核实的进度保存到【私有目录】，记录尚未确认结果的操作。
+回读后给我项目 ID、任务 ID、目录和代号，供下次恢复使用。
+```
+
+```text
+$agent-context-planner Resume
+从【私有目录】恢复【项目 ID / 任务 ID】，我最后确认的是第【N】代。
+先核对代号和本轮权限，代号不一致就暂停。列出变化的证据和待核操作，避免重复提交。
+```
+
+请在里程碑主动保存。Skill 无法监听额度，也无法补存中断前未落盘的工作。**在检查点目录之外单独保留最后确认的代号。** v0.1.0 中，如果最新整代文件消失，较早的连续记录仍可能通过检查。继续之前请核对代号。[隐私与存储说明](PRIVACY.md)
 
 ## 十分钟试例题
 
-解压完整项目，在包含 `lab.py` 的目录打开终端。十分钟是体验目标，按自己的速度完成即可。
+**核算后还能省下 24% 吗？** 回到[完整项目](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip)中含 `lab.py` 的根目录。实验独立运行，核查的正是刚才选出的四项证据。
 
 ```sh
-python3 --version
 python3 -B lab.py demo
-python3 -B reproduce.py
 ```
 
-中间一行的 **FAIL 是预期现象**。三组读过相同的账单，只有截断组在给出答案时已经看不见主调用的金额。若三组表现符合预期，整段演示返回 0。对单独的 `run` 或 `grade` 命令，0 表示评分通过，1 表示评分未通过，2 表示参数或输入错误。
+三组结果应为 **PASS → FAIL → PASS**。中间的失败是有意设计的。截断组留下了读过 `main` 的凭据，却丢掉了金额。主调用从 1,000 降到 760，计入额外费用和两次失败后，**每成功一次的成本却从 100 升到了 120**。
+
+把主调用记录移到日志末尾，同一种截断策略这次能通过吗？
+
+```sh
+python3 -B lab.py run --strategy truncate --position end --trace
+```
+
+## Agent Context by Example
+
+配套课程从刚才的决策讲起。你可以跟着 Skill 的动作选课，也可以从第 00 课依次完成七节实验。
+
+| Skill 动作 | 亲手验证 | 对应课程 |
+| --- | --- | --- |
+| Design | 哪些事用公式就能完成？什么时候值得重试？ | [00 选择方案](learn/00-why-agents/README.md) · [01 Agent 循环](learn/01-agent-loop/README.md) |
+| Focus | 改变证据位置，复现遗漏，再缩小读取范围。 | [02 上下文窗口](learn/02-context-window/README.md) · [03 上下文管理](learn/03-context-management/README.md) |
+| Checkpoint | 保存时让进程退出，观察哪些工作还在。 | [04 中断恢复](learn/04-recovery/README.md) |
+| Resume | 核对变更和已完成的操作，避免交接后重复提交。 | [04 中断恢复](learn/04-recovery/README.md) · [05 交接与协作](learn/05-handoff/README.md) |
+| Evaluate | 把失败的任务也算进去，短提示还省吗？ | [06 评测与取舍](learn/06-evaluation/README.md) |
+
+> **规划于 2026 年 12 月，仅供现阶段学习与实践。** 随着模型和运行环境演进，未来某些任务可能不再需要手动管理上下文。升级后先复测默认行为，移除无助于当前任务的步骤。
+
+## 复现实验
+
+在完整项目根目录运行 `python3 -B reproduce.py`。下列对照中，默认每轮保留末尾的截断组预期退出 1。单独运行 `run` 或 `grade` 时，0 表示评分通过，1 表示未通过，2 表示参数或输入错误。
 
 | 第一次复现 | 只改变的条件 | 观察 |
 | --- | --- | --- |
@@ -61,17 +119,7 @@ python3 -B -m labs.recovery run --store .local/my-first-run
 
 预期先保存第 2 代，恢复时核对来源后只补回查费和成功数，到第 4 代。第三次原样运行不新增记录。每次会核对文件指纹，复用能省去重新提取和分析的工作，仍需读文件。详细步骤见[第 04 课](learn/04-recovery/README.md)。
 
-## 路线 A · 看懂每一轮
-
-| 单元 | 问题 | 动手做什么 |
-| --- | --- | --- |
-| [00 选择方案](learn/00-why-agents/README.md) | 这件事需要 Agent 吗？ | 手算分母，拿掉成功数，观察何时应该暂停 |
-| [01 Agent 循环](learn/01-agent-loop/README.md) | 谁决定下一步？ | 制造一次暂时错误，配对请求和返回，限制重试 |
-| [02 上下文窗口](learn/02-context-window/README.md) | 工具明明读到了，为什么还会漏？ | 移动证据位置，查看最后一轮真实输入 |
-| [03 上下文管理](learn/03-context-management/README.md) | 哪些信息可以移出窗口？ | 比较输入峰值、累计用量和遗漏，写一份可回查的便条 |
-| [04 中断与跨会话记忆](learn/04-recovery/README.md) | 最后一步真的保存了吗？ | 预留额度、终止子进程、恢复已提交进度并重算受影响结论 |
-| [05 交接与协作](learn/05-handoff/README.md) | 什么情况下值得分工？ | 比较重读与协调成本，处理重复投递、覆盖和权限变化 |
-| [06 评测与取舍](learn/06-evaluation/README.md) | 如何证明值得多读一步？ | 比较检索、恢复与三种 Skill 使用方式，识别不可推断的额度差异 |
+## 查看每轮输入
 
 两个有用的参数是 `--trace` 和 `--json`。一起使用时，`frames[].input` 是每一步交给决策规则的完整字符串。只用 `--json` 时省略这些原文，仍保留调用、结果、可见来源和字节计数。
 
@@ -85,7 +133,7 @@ python3 -B lab.py run --case better --trace
 
 后三类值得留心。冲突要保留两条记录。零成功时不能把单位成本写成 0。B 即使每成功任务成本更低，仍可能违反成功率不得下降的要求。案例与答案见[设计稿和手算记录](cases/README.md)，可疑提交见[评分器练习](evals/README.md)。
 
-## 路线 B · 规划自己的任务
+## 规划自己的任务
 
 [免安装试用与项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [一行模板](skills/agent-context-planner/assets/short.md) · [配对评测](skills/agent-context-planner/references/evaluation.md)
 
@@ -138,6 +186,6 @@ python3 -B lab.py grade --case audit --submission evals/submissions/correct.json
 
 ## 联系与反馈
 
-有疑问或建议，欢迎通过 <mingjial@smu.edu> 联系 Mingjia Liu，或在 [GitHub Issues](https://github.com/adlerliu27-ai/agent-context-by-example/issues) 反馈。报告问题时请附版本、操作系统和最小复现步骤，去除私人路径、敏感文本和凭据。
+有疑问或建议，欢迎通过 <mingjial@smu.edu> 联系 Mingjia Liu，或在 [GitHub Issues](https://github.com/adlerliu27-ai/agent-context-planner/issues) 反馈。报告问题时请附版本、操作系统和最小复现步骤，去除私人路径、敏感文本和凭据。
 
 原创内容按 [MIT 许可](LICENSE) 开放学习、修改、再分发和商业使用，无需另行申请。分发副本或实质部分时请保留版权及许可声明。

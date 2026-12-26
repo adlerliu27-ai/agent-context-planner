@@ -1,55 +1,97 @@
-# Agent Context by Example
+# Agent Context Planner
 
-[简体中文](README.zh-CN.md) · [First experiment](#first-experiment) · [Lesson 00](learn/00-why-agents/README.en.md) · [Use the Skill](skills/agent-context-planner/references/install.md)
+[简体中文](README.zh-CN.md) · [Install in Codex](skills/agent-context-planner/references/install.md) · [Seven hands-on lessons](#agent-context-by-example) · [v0.1.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.1.0) · [MIT](LICENSE)
 
-> **Planned in December 2026 for current models and tools.** Future systems may handle context automatically. After an upgrade, test the default behavior again and retire manual steps that no longer help.
+**Which files does your agent need now? What can it reuse after a session ends?** Agent Context Planner is a Codex Skill for choosing evidence, saving verified progress and checking what changed before you resume.
 
-**The bill says 24% cheaper. What does each successful task cost?** Start with a four-source audit, watch the key record disappear from context, then recover a verifiable answer. Interrupt the workflow and see exactly what a new session can reuse.
+**[Download the Skill](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-planner-0.1.0.zip)** · [Get the Skill + course](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip) · [SHA-256](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/SHA256SUMS.txt)
 
-[v0.1.0](https://github.com/adlerliu27-ai/agent-context-by-example/releases/tag/v0.1.0) · Python 3.12+ · Standard library · [MIT](LICENSE)
+## Try the Skill without installing it
 
-[Full course + Skill](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip) · [Skill only](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/agent-context-planner-0.1.0.zip) · [SHA-256 checksums](https://github.com/adlerliu27-ai/agent-context-by-example/releases/download/v0.1.0/SHA256SUMS.txt)
+A report says a new workflow cut costs by 24%. You have room for four short records. **Which four would you keep to check the claim?**
+
+Open the folder containing [`SKILL.md`](skills/agent-context-planner/SKILL.md). In the standalone ZIP, open `agent-context-planner/`. In the full project, open `skills/agent-context-planner/`. Paste this into a file-aware assistant there.
+
+```text
+Read SKILL.md and use Focus on assets/audit.json.
+Which records do we need to compare cost per successful task?
+Defer anything unnecessary. Say when you would stop for missing evidence.
+Only plan the lookup. Do not open the billing records or write files.
+```
+
+To check the selection offline, run this from the same folder with Python 3.12+ and the standard library. No model, API key or extra packages are needed.
+
+```sh
+python3 -B scripts/planner.py focus assets/audit.json
+```
+
+Look for `main`, `summary`, `retrieval` and `outcomes` under `本轮` (now). The long `history` log stays under `稍后` (later). The plan leaves 40 estimated characters free. It only reads the brief. **Without the success count, the agent should withhold the unit cost.**
+
+[Check the result in the lab](#first-experiment) · [Try a two-session checkpoint](skills/agent-context-planner/references/guide.en.md#checkpoint) · [Read the Skill guide](skills/agent-context-planner/references/guide.en.md)
+
+## Use it on your own task
+
+Follow the [project installation guide](skills/agent-context-planner/references/install.md) to preview, install and verify a copy in one trusted project. Then try these as **separate requests in Codex**. Fill in your own paths and use a private local folder outside version control and cloud sync.
+
+```text
+$agent-context-planner Checkpoint
+Save verified progress in <private folder>. Include unresolved actions.
+Give me the project ID, task ID, folder and generation for the next session.
+```
+
+```text
+$agent-context-planner Resume
+Resume <project ID / task ID> from <private folder>. I last confirmed generation <N>.
+Check that number and my current permissions first. Stop on a mismatch.
+Show changed evidence and unresolved actions. Do not repeat a submission.
+```
+
+Save at milestones. The Skill cannot monitor quota or recover unsaved work. **Keep the last confirmed generation separately.** In v0.1.0, losing the newest snapshot can leave an older sequence that still looks valid. Compare the number yourself before continuing. [Private data and storage](PRIVACY.md)
 
 ## First experiment
 
-Aim for ten minutes. Extract the complete project and open a terminal in the directory containing `lab.py`. No package install, credentials, network or live model are needed.
+**Does the 24% saving survive the audit?** In the [full project](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip), switch to the directory containing `lab.py`. The lab runs independently of the Skill and uses the same four records you selected.
 
 ```sh
-python3 --version
 python3 -B lab.py demo
-python3 -B reproduce.py
 ```
 
-Look for **PASS → FAIL → PASS** in the demo. The deliberate middle failure shows that a read receipt survived after the underlying value disappeared. The two valid strategies agree on 100 vs 120 cost units per successful task. The demo itself exits 0. The second command checks the offline experiments and recalculates the published pilot arithmetic. [How to reproduce and interpret each result](docs/REPRODUCE.md).
+| Strategy | Result | What the agent sees at the end |
+| --- | --- | --- |
+| Full history | PASS | All charges and success counts |
+| Truncated history | FAIL | A receipt for reading `main`, but no amount |
+| Focused evidence | PASS | The four records with their values and sources |
 
-The lessons and guides are available in English and Chinese. Example records, human-readable command output and diagnostics include Chinese. The guides explain key messages. Use `--json` on the documented commands for stable field names.
+The middle failure is deliberate. The main charge fell from 1,000 to 760, but after extra fees and two failed tasks, **cost per success rose from 100 to 120**. Try moving the main charge to the end of the log. Can truncation pass this time?
 
-## Learn by changing one condition
+```sh
+python3 -B lab.py run --strategy truncate --position end --trace
+```
 
-| Lesson | Experiment |
-| --- | --- |
-| [00 · Why agents?](learn/00-why-agents/README.en.md) | Identify what a fixed calculation can decide. |
-| [01 · The loop](learn/01-agent-loop/README.en.md) | Pair calls with results and cap retries. |
-| [02 · The context window](learn/02-context-window/README.en.md) | Move a single record and reproduce a failure. |
-| [03 · Filtering](learn/03-context-management/README.en.md) | Keep evidence while reducing request size. |
-| [04 · Recovery](learn/04-recovery/README.en.md) | Stop a child process during a save and resume. |
-| [05 · Handoffs](learn/05-handoff/README.en.md) | Compare one worker with two contributors and a reviewer. |
-| [06 · Evaluation](learn/06-evaluation/README.en.md) | Test when an index or an extra instruction helps. |
+## Agent Context by Example
+
+The companion course starts with the decisions you just made. Choose a question below or follow all seven lessons in order.
+
+| Skill action | Experiment | Lessons |
+| --- | --- | --- |
+| Design | When is a formula enough? What should an agent retry? | [00 · Choosing a workflow](learn/00-why-agents/README.en.md) · [01 · Agent loop](learn/01-agent-loop/README.en.md) |
+| Focus | Move a record, reproduce the failure and keep the evidence. | [02 · Context window](learn/02-context-window/README.en.md) · [03 · Filtering](learn/03-context-management/README.en.md) |
+| Checkpoint | Stop a process during a save. Which work survives? | [04 · Recovery](learn/04-recovery/README.en.md) |
+| Resume | Check changed evidence and avoid repeating an action. | [04 · Recovery](learn/04-recovery/README.en.md) · [05 · Handoffs](learn/05-handoff/README.en.md) |
+| Evaluate | Does a shorter prompt help when you count failed tasks? | [06 · Evaluation](learn/06-evaluation/README.en.md) |
+
+## Reproduce the results
+
+From the course root, run the offline checks. Expect seven PASS lines. Some data and terminal messages are in Chinese. The [English reproduction guide](docs/REPRODUCE.md) explains the output.
+
+```sh
+python3 -B reproduce.py
+python3 -B -m unittest discover -s tests
+```
 
 Work through [the bill](cases/README.en.md), [the exhibition](cases/transfer/README.en.md) and [the grader](evals/README.en.md). The deterministic exercises use fictional data. Separate reports document [the original comparison](reports/m0-m1.en.md), [process recovery](reports/m2.en.md) and [nine independent model trials](reports/m3.en.md). In that small pilot a blank template used fewer total tokens overall than either alternative. It cannot predict subscription savings.
 
-## Use the standalone Skill
-
-[Install or try directly](skills/agent-context-planner/references/install.md) · [Five actions](skills/agent-context-planner/references/guide.en.md) · [Skill entry](skills/agent-context-planner/SKILL.md)
-
-From the complete project, try the design and selection scripts first.
-
-```sh
-python3 -B skills/agent-context-planner/scripts/planner.py design skills/agent-context-planner/assets/simple.json
-python3 -B skills/agent-context-planner/scripts/planner.py focus skills/agent-context-planner/assets/audit.json
-```
-
-Choose **Design** to plan a workflow, **Focus** to pick evidence, **Checkpoint** to save progress, **Resume** to validate it and **Evaluate** to compare paired measurements. For a single lookup, read the relevant source directly. Save checkpoints early. The scripts cannot monitor a subscription or recover work that was never saved.
+> **Planned in December 2026 for current models and tools.** Future systems may handle context automatically. Retest the defaults after upgrades and retire steps that no longer help.
 
 ## Before sharing
 
@@ -57,6 +99,6 @@ Read [privacy and distribution](PRIVACY.md) and [sources and licensing](SOURCES.
 
 ## Questions and feedback
 
-Contact Mingjia Liu at <mingjial@smu.edu> or [open an issue](https://github.com/adlerliu27-ai/agent-context-by-example/issues). For a bug report, include the version, operating system and a minimal example. Remove personal paths, private text and credentials before sharing.
+Contact Mingjia Liu at <mingjial@smu.edu> or [open an issue](https://github.com/adlerliu27-ai/agent-context-planner/issues). For a bug report, include the version, operating system and a minimal example. Remove personal paths, private text and credentials before sharing.
 
 The [MIT license](LICENSE) permits commercial use of the original materials. Keep the copyright and permission notices when redistributing copies or substantial portions. No separate approval is required.

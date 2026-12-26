@@ -1,6 +1,6 @@
 # Version history · 版本记录
 
-## [v0.1.0](https://github.com/adlerliu27-ai/agent-context-by-example/releases/tag/v0.1.0) · 2026-12-26
+## [v0.1.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.1.0) · 2026-12-26
 
 First public release. Planned in December 2026. The course and the standalone Skill share one repository and one MIT license.
 
