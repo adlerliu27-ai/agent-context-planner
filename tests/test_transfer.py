@@ -100,10 +100,10 @@ class TransferTests(unittest.TestCase):
         self.assertFalse(transfer.grade("attendance", guests | {"attendance": 80}))
 
     def test_cli_reports_both_sides_of_index_tradeoff(self):
-        cmd = [sys.executable, "-B", "-m", "labs.transfer"]
+        cmd = [sys.executable, "-B", "-S", "-X", "utf8", "-m", "labs.transfer"]
         for args in [[], ["--json"]]:
             result = subprocess.run(cmd + args, cwd=transfer.ROOT.parents[1],
-                                    capture_output=True, text=True, timeout=8)
+                                    capture_output=True, encoding="utf-8", timeout=8)
             self.assertEqual(result.returncode, 0, result.stderr)
             if not args:
                 self.assertIn("规则模拟", result.stdout)

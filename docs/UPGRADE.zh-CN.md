@@ -1,0 +1,134 @@
+# 从 v0.1.0 升级到 v0.2.0
+
+[English](UPGRADE.md) · [首页](../README.zh-CN.md) · [安装](../skills/agent-context-planner/references/install.zh-CN.md) · [隐私](../PRIVACY.md)
+
+**可以先试用新版，保留现有安装和全部旧检查点。** 先决定使用哪个版本的代码，再逐个任务决定是否迁移历史。
+
+| 目标 | 建议操作 |
+| --- | --- |
+| 学习升级流程 | 用[第 07 课](../learn/07-migration/README.md)的合成数据演练。 |
+| 开始新任务 | 使用 v0.2.0 和新的私有状态目录，保留旧任务。 |
+| 查阅 v0.1.0 任务 | [只读核对旧任务](#只读核对旧任务)，无需迁移。 |
+| 继续保存旧任务 | [接纳单个任务](#接纳单个任务)，为其创建独立的新目录。 |
+| 在新版首次续写前撤销迁移 | [封存新副本](#首次续写前回滚)，切回原目录。 |
+
+## 选择使用哪份副本
+
+将 ZIP 的 SHA-256 与随附校验清单中的对应条目比对，并独立确认清单来源。解压到新目录，选择下列一份副本即可。
+
+| ZIP | 包含 `SKILL.md` 的目录 |
+| --- | --- |
+| `agent-context-by-example-0.2.0.zip` | `agent-context-by-example/skills/agent-context-planner/` |
+| `agent-context-planner-0.2.0.zip` | `agent-context-planner/` |
+
+完整项目可在含 `lab.py` 的目录中运行 `python3 -B -S -m labs.migration`，用临时目录演练迁移。独立 Skill 自带[命令与诊断说明](../skills/agent-context-planner/references/handoff.md#接纳旧检查点与回滚)。
+
+后续命令均在**新解压的 Skill 目录**执行，使用 Python 3.12+ 标准库。Windows PowerShell 先用 `python --version` 确认版本，将所有 `python3 -B` 换成 `python -X utf8 -B`。每次只运行一条命令。核验失败时停止，保留两份副本。
+
+## 切换 Skill
+
+直接使用解压副本可跳过本节。若需**项目级安装**，先在空的私有项目中按[安装指南](../skills/agent-context-planner/references/install.zh-CN.md#可选的-codex-项目级安装)预览、安装、校验，预期最后显示 `VERIFIED 27`。
+
+项目目录及其每一级父目录都应避开符号链接和目录联接。安装器检查项目目录本身和项目内的目标路径。请在安装前另行核实所有上级目录。
+
+1. 暂停宿主和所有写入进程。确认当前生效的安装位置，检查是否存在同名副本。设置、工作文件和状态目录都要妥善保密。记录 `agents/openai.yaml` 的本地定制，例如仅显式调用时的 `policy.allow_implicit_invocation: false`。
+2. 在宿主发现范围外私下备份旧 Skill，只移出目标项目 `.agents/skills/` 中的旧版 Skill 目录。安装器拒绝覆盖已有目标，也不处理用户级安装。
+3. 在目标项目中重做安装流程。先校验未经修改的副本，再逐项复核并恢复已获准的本地设置。安装器不会合并策略。恢复定制策略后，部分文件会与原包不同，后续 `--check` 会报告差异。
+4. 重新打开项目，确认宿主实际使用的副本。用不涉及隐私的请求测试显式调用。旧版代码和旧目录配套保留。不要用 v0.1.0 打开 v0.2.0 状态目录，包括已封存的目录。
+
+切换代码失败时，先将不完整副本移出宿主发现范围，恢复旧版安装。继续工作前逐个核实任务状态。安装或还原代码不会移动检查点。
+
+**宿主任务列表**　枚举项目和任务时，跳过 `.receipts` 等以点开头的条目。核验与备份仍须保留全部内部文件。已封存的任务仍有 `checkpoints` 目录。选定任务并获授权后，用独立确认的代号运行 `resume --expected N` 核验。状态为 `rolled_back` 时不要继续该任务。
+
+## 只读核对旧任务
+
+每次处理一个已授权的任务，暂停两边所有写入。先在**状态目录外**核对最后确认的代号，例如上次明确交接的数字。末代丢失后，剩余文件的编号可能仍然连续。没有独立代号时请暂停。
+
+将下列示例值替换为实际值。`NEW` 本身**必须不存在**，空目录也不行。其私有父目录必须已存在。两边目录不得互相嵌套，避开云同步、版本控制、符号链接和目录联接。文件系统需支持硬链接。Windows 上还要[检查父目录的继承权限](../PRIVACY.md#windows-检查点存储)，尤其是非系统数据盘上的目录。
+
+**macOS 或 Linux**
+
+```sh
+OLD="$HOME/private-task/state-v1"
+NEW="$HOME/private-task/state-v2"
+CURRENT="$HOME/private-task/current.json"
+ROOT="$HOME/private-task/evidence"
+N=2
+```
+
+**Windows PowerShell**
+
+```powershell
+$OLD = "$env:LOCALAPPDATA/private-task/state-v1"
+$NEW = "$env:LOCALAPPDATA/private-task/state-v2"
+$CURRENT = "$env:LOCALAPPDATA/private-task/current.json"
+$ROOT = "$env:LOCALAPPDATA/private-task/evidence"
+$N = 2
+```
+
+按[清单结构](../skills/agent-context-planner/assets/recovery/current.json)用本轮授权重建 `CURRENT`。逐字核对项目、任务和目标。来源路径相对 `ROOT`，用正斜杠 `/`。须先有权读取旧交接。恢复时会核对获准的证据，输出可能包含私有事实，请仅在本地查看。
+
+```sh
+python3 -B scripts/continuity.py resume --store "$OLD" --root "$ROOT" --current "$CURRENT" --expected "$N"
+```
+
+预期状态为 `legacy_expected`，代号为 `N`。核对 `effects`、`changed`、`blocked`、`pending` 与 `goal_changed`。若只查阅，到此即可。代号相符不能补齐缺失证据，也不授予权限。
+
+## 接纳单个任务
+
+只有明确获准复制**全部历史**，包括早期笔记和操作记录，才执行以下步骤。每一代的目标必须逐字一致。历史读取范围仍需获准，各来源 ID 对应的路径和版本必须一致。范围已变时，保留历史并单独复核。
+
+**先预览接纳。** 程序检查快照，不打开原始证据，不写入。
+
+```sh
+python3 -B scripts/continuity.py adopt --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N"
+```
+
+核对命令中的两个路径和返回的项目、任务、代号。预览值 `token` 绑定操作、目录、清单与历史原始字节，不能授予操作权限。确认获准后，用本次预览值替换 `ADOPT_TOKEN`。注意保护命令历史。
+
+```sh
+python3 -B scripts/continuity.py adopt --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N" --apply "ADOPT_TOKEN"
+```
+
+预期为 `adopted`。**在新进程中复核**，沿用相同路径和独立确认的代号。
+
+```sh
+python3 -B scripts/continuity.py resume --store "$NEW" --root "$ROOT" --current "$CURRENT" --expected "$N"
+```
+
+预期为第 `N` 代的 `verified`。对照旧版恢复计划。提交回执仅证明本地保存成功。遇到 `verify_only`，先核实外部操作结果。遇到 `skip`，跳过该操作。`new_authorization_required` 表示再次尝试需重新授权并使用新的操作 ID。
+
+确认无误后，在状态目录外记录 `NEW` 和 `N`。后续只向 `NEW` 保存。将 `--base N --expected N` 中的代号换成已确认的数字，并提供[完整的保存输入](../skills/agent-context-planner/references/handoff.md#换成自己的任务)。**一旦新增一代，不能再按下节回滚。** 每次保存后回读新一代并更新独立记录。
+
+## 首次续写前回滚
+
+仅在旧目录未变、两边历史完整且仍处于接纳时的代号时操作。暂停所有写入进程。单独预览回滚。
+
+```sh
+python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N"
+```
+
+核对预览。明确获准后，用**回滚预览**的值替换 `ROLLBACK_TOKEN`。
+
+```sh
+python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N" --apply "ROLLBACK_TOKEN"
+```
+
+预期为 `rolled_back`。完整保留封存副本。先用 v0.2.0 的只读命令重新核对 `OLD`，再切回旧路径。需要时另行还原旧版 Skill。若新版已有新进度，继续使用新目录和对应代码。程序不会自动合并或反向转换。
+
+## 中断后如何处理
+
+| 现象 | 下一步 |
+| --- | --- |
+| 退出码 2 | 核查命令、路径、格式和权限。保留全部文件。 |
+| 退出码 3 | 查看错误流中的 JSON 诊断。不要调低代号或盲目重试写入。 |
+| 已执行但没有收到结果 | 暂停写入，只读核对 `NEW`。`verified` 表示副本未封存且回执链核验通过。继续前还需查看恢复计划，核对变化或受限的来源及待核操作。`rolled_back` 表示已封存。 |
+| 复制不完整、历史变化或仍有待核操作 | 保留两边现场。先查明已提交的进度，再决定是否需要新目录或重新预览。不要自行补签。 |
+
+具体冲突见[诊断表](../skills/agent-context-planner/references/handoff.md#接纳旧检查点与回滚)。
+
+### Windows 排查
+
+**回滚退出码为 2**　先查看错误信息。若其他进程正打开 `.receipt-mode`，Windows 可能阻止将它重命名为 `.rolled-back`。不要手动改动标记。暂停写入，等文件句柄释放后，用上文的只读命令核对两边。若 `NEW` 返回 `rolled_back`，到此为止。只有 `OLD` 未变且 `NEW` 仍在接纳时的代号并返回 `verified`，才重新预览回滚。核对预览并确认仍获授权后再重试。
+
+**并发保存**　接纳旧任务后，程序通过 `.adoption` 上的字节锁协调保存与回滚。直接用 v0.2.0 新建的库依靠逐文件独占创建硬链接，竞争写入的进程可能以退出码 2 或 3 结束。等写入结束，独立核实最新代号，运行 `resume --expected N` 后再规划下一次保存。

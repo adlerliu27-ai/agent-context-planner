@@ -12,22 +12,20 @@ ASSETS = Path("assets/recovery")
 
 class HandoffCliTests(unittest.TestCase):
     def setUp(self):
-        local = SKILL.parents[1] / ".local"
-        local.mkdir(exist_ok=True)
-        work = tempfile.TemporaryDirectory(dir=local)
+        work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.store = Path(work.name)
+        self.store = Path(work.name).resolve()
         self.current = ASSETS / "current.json"
         self.snapshot = ASSETS / "checkpoint.json"
 
     def cli(self, action, *, base=0, expected=0):
-        args = [sys.executable, "-B", "scripts/continuity.py", action]
+        args = [sys.executable, "-B", "-S", "-X", "utf8", "scripts/continuity.py", action]
         if action != "probe":
             args.extend(["--store", self.store])
         args.extend(["--root", ASSETS, "--current", self.current])
         if action == "checkpoint":
             args.extend(["--input", self.snapshot, "--base", str(base)])
-        run = subprocess.run(args, cwd=SKILL, capture_output=True, text=True)
+        run = subprocess.run(args, cwd=SKILL, capture_output=True, encoding="utf-8")
         self.assertEqual(run.returncode, expected, run.stderr)
         if expected:
             self.assertEqual(run.stdout, "")
@@ -39,6 +37,9 @@ class HandoffCliTests(unittest.TestCase):
         path = self.store / filename
         path.write_text(json.dumps({**doc, **changes}), encoding="utf-8")
         return path
+
+    def test_handoff_uses_system_temp_directory(self):
+        self.assertEqual(self.store.parent, Path(tempfile.gettempdir()).resolve())
 
     def test_quota_handoff(self):
         hashes = self.cli("probe")

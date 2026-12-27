@@ -19,6 +19,16 @@ The exercises and installer run locally. They make no model requests, use no API
 3. Review output before sharing. Shell history, terminal captures and CI logs can retain paths or quoted data. Knowledge candidate filtering is only a heuristic. An installed project Skill may be tracked by that project's version control.
 4. Compare the archive hashes to the accompanying local checksum list after copying. A checksum detects a changed file. Identity verification requires a separate trusted channel. If unexpected content appears, stop and inspect a separate copy before proceeding.
 
+**Legacy copies.** [Explicit adoption](skills/agent-context-planner/references/guide.en.md#adopt-a-legacy-task-or-roll-back) copies the entire selected task history, including earlier notes and action records. Protect both stores, including `.adoption` and `.rolled-back`, even after rollback. A preview token checks the planned operation and grants no access. Keep previews and command logs private.
+
+## Windows checkpoint storage
+
+Prefer a private, unsynced folder under your own `%LOCALAPPDATA%`, outside shared folders, OneDrive and version control. A new folder on a separate data drive may inherit group permissions that let other users read or modify your history.
+
+Inspect the access control list (ACL) on the parent before saving, then on the store, snapshots and receipts. Use Properties → Security → Advanced or `icacls "<path>"` with the actual path. Check inherited permissions and group access. If others have unintended access, stop and choose a private location. Python's `0o700` argument alone cannot establish who can access existing files or folders.
+
+In v0.2.0, protect the entire store, including `<store>/.receipts/<project>/<task>` and the `<store>/<project>/<task>/.receipt-mode` marker. Keep the last confirmed generation independently so you can detect a rollback of both snapshots and receipts.
+
 ## 中文说明
 
 离线实验和安装脚本不调用模型、不上传检查点、不需要凭据。打开外链或将资料交给宿主助手会进入各自的处理流程，请另行核准范围。
@@ -27,3 +37,13 @@ The exercises and installer run locally. They make no model requests, use no API
 2. 状态采用明文 JSON。按用户分开保存到可信、私有且不参与同步的位置。每轮重新核准权限，文件指纹只能检查变化。不要把凭据、私人原文或完整对话放入输入。
 3. 检查终端历史、日志和知识候选。项目级安装可能成为目标项目的版本控制内容。关键词筛查可能漏检，需要人工复核。
 4. 复制后核对随附 SHA-256 清单。摘要不能验证发布者身份。发现意外内容时暂停分发，保留原件并在隔离副本核查。
+
+**历史副本**　[显式接纳](skills/agent-context-planner/references/handoff.md#接纳旧检查点与回滚)会复制所选任务的全部历史，包括早期笔记与操作记录。回滚后仍要保护两份目录，包括 `.adoption` 和 `.rolled-back`。预览中的 `token` 仅供核对操作，不授予权限。预览和命令日志也须保密。
+
+## Windows 检查点存储
+
+优先选本人 `%LOCALAPPDATA%` 下未同步的私有目录，避开共享目录、OneDrive 和版本控制。非系统数据盘上的新目录可能继承较宽的组权限，允许其他用户读取或修改历史记录。
+
+保存前先查父目录，保存后再查状态目录、快照和回执的实际访问控制列表（ACL）。可用“属性 → 安全 → 高级”，或用 `icacls "<路径>"` 查看，替换成实际路径。检查继承权限和组权限，发现意外访问权限时暂停，换到私有位置。仅凭 Python 的 `0o700` 参数无法判断现有目录和文件对谁开放。
+
+v0.2.0 应保护整个状态目录，包括 `<store>/.receipts/<project>/<task>` 和标记文件 `<store>/<project>/<task>/.receipt-mode`。在目录之外独立保留最后确认的代号，才能发现快照和回执同时回退。

@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def cli(*args):
-    return subprocess.run([sys.executable, "-B", str(ROOT / "lab.py"), *args],
-                          cwd=ROOT.parent, text=True, capture_output=True, timeout=8)
+    return subprocess.run([sys.executable, "-B", "-S", "-X", "utf8", str(ROOT / "lab.py"), *args],
+                          cwd=ROOT.parent, encoding="utf-8", capture_output=True, timeout=8)
 
 
 class CommandTests(unittest.TestCase):

@@ -106,16 +106,17 @@ class InputTests(unittest.TestCase):
                                        ("audit", "design", "单 Agent"),
                                        ("audit", "focus", "outcomes.json#/rows/0")):
             result = subprocess.run(
-                [sys.executable, "-B", str(SCRIPT), action, f"assets/{name}.json"],
-                cwd=SKILL, capture_output=True, text=True,
+                [sys.executable, "-B", "-S", "-X", "utf8", str(SCRIPT), action,
+                 f"assets/{name}.json"],
+                cwd=SKILL, capture_output=True, encoding="utf-8",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn(expected, result.stdout)
 
     def test_invalid_json_has_clean_diagnostic(self):
         result = subprocess.run(
-            [sys.executable, "-B", str(SCRIPT), "focus", str(SCRIPT)],
-            capture_output=True, text=True,
+            [sys.executable, "-B", "-S", "-X", "utf8", str(SCRIPT), "focus", str(SCRIPT)],
+            capture_output=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("JSON", result.stderr)

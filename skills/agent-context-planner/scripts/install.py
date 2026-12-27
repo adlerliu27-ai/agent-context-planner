@@ -1,6 +1,7 @@
 """Preview, copy or verify one project-scoped Skill using only the standard library."""
 import argparse
 from pathlib import Path
+import sys
 
 SOURCE = Path(__file__).resolve().parents[1]
 # No recursive copy. A working Skill may contain checkpoints or personal notes.
@@ -86,6 +87,9 @@ def run(project, apply, check):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--project", type=Path, required=True)
     mode = cli.add_mutually_exclusive_group()

@@ -59,6 +59,8 @@ class Evaluation(unittest.TestCase):
                 ev.compare(rows)
 
     def test_standalone_example(self):
-        output = subprocess.check_output([sys.executable, "-B", "-S", "scripts/evaluate.py",
-                                         "assets/trials.json"], cwd=SKILL)
+        output = subprocess.check_output(
+            [sys.executable, "-B", "-S", "-X", "utf8", "scripts/evaluate.py", "assets/trials.json"],
+            cwd=SKILL, encoding="utf-8",
+        )
         self.assertEqual(set(json.loads(output)), {"off", "form", "focus"})

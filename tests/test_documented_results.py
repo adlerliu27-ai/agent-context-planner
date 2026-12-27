@@ -25,9 +25,15 @@ class PublishedResults(unittest.TestCase):
                 pilot(text.replace(old, new))
 
     def test_cli_from_another_working_directory(self):
-        data = subprocess.check_output([sys.executable, "-B", "-S", str(ROOT / "reproduce.py"),
-                                        "--json"], cwd=ROOT.parent, timeout=30)
+        data = subprocess.check_output(
+            [sys.executable, "-B", "-S", "-X", "utf8", str(ROOT / "reproduce.py"), "--json"],
+            cwd=ROOT.parent, encoding="utf-8", timeout=30,
+        )
         results = json.loads(data)
+        self.assertEqual(len(results), 8)
+        self.assertEqual(results["migration"]["generations"], [2, 3])
+        self.assertEqual(results["migration"]["pair_loss"], "generation_mismatch")
+        self.assertEqual(results["migration"]["total_cny"], 103)
         self.assertEqual(results["transfer"], 5)
         self.assertEqual(results["retained"], [2, 4])
         self.assertEqual(results["recovery"], [2, 4, 5])

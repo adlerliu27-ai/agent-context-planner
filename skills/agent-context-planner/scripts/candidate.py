@@ -79,7 +79,9 @@ def unique_object(pairs):
 
 def main():
     if len(sys.argv) != 2:
-        print("用法 python3 -B scripts/candidate.py assets/candidate.json", file=sys.stderr)
+        print("macOS / Linux   python3 -B scripts/candidate.py assets/candidate.json\n"
+              "Windows         python -X utf8 -B scripts/candidate.py assets/candidate.json",
+              file=sys.stderr)
         return 2
     try:
         data = Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -92,4 +94,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     sys.exit(main())

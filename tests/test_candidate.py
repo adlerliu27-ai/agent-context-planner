@@ -62,10 +62,20 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"sensitive": true, "sensitive": false}', object_pairs_hook=candidate.unique_object)
 
+    def test_cli_usage_shows_windows_and_posix_commands(self):
+        result = subprocess.run([sys.executable, "-B", "-S", "-X", "utf8", "scripts/candidate.py"],
+                                cwd=SKILL, capture_output=True, encoding="utf-8", timeout=15)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        for prefix in ("python3 -B", "python -X utf8 -B"):
+            self.assertIn(prefix + " scripts/candidate.py assets/candidate.json", result.stderr)
+
     def test_standalone_cli(self):
         def run(name):
-            return subprocess.run([sys.executable, "-B", "scripts/candidate.py", name],
-                                  cwd=SKILL, capture_output=True, text=True)
+            return subprocess.run(
+                [sys.executable, "-B", "-S", "-X", "utf8", "scripts/candidate.py", name],
+                cwd=SKILL, capture_output=True, encoding="utf-8",
+            )
 
         result = run("assets/candidate.json")
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -1,14 +1,21 @@
 # Agent Context Planner
 
-[English](README.md) · [安装到 Codex](skills/agent-context-planner/references/install.zh-CN.md) · [七节实践课](#agent-context-by-example) · [v0.1.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.1.0) · [MIT 许可](LICENSE)
+[English](README.md) · [项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [从 v0.1.0 升级](docs/UPGRADE.zh-CN.md) · [八节实践课](#agent-context-by-example) · [MIT](LICENSE)
 
-**这一步只需要读哪些文件？换个会话后，哪些工作还能接着用？** Agent Context Planner 是一个 Codex Skill。它帮你挑选证据、保存已核实的进度，并在恢复时检查哪些内容变了。
+**上次会话停在第 3 代，今天只找到第 2 代。Agent 还应该继续吗？** 先停下来核对。Agent Context Planner 是一个 Codex Skill，帮你选择当前证据、保存进度、在新会话核对变化，避免把已经提交过的工作再做一遍。
 
-**[下载独立 Skill](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-planner-0.1.0.zip)** · [下载 Skill 和完整课程](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip) · [SHA-256 校验值](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/SHA256SUMS.txt)
+**v0.2.0** · [直接打开 Skill](skills/agent-context-planner/SKILL.md) · [查看发行附件与校验清单](https://github.com/adlerliu27-ai/agent-context-planner/releases)
+
+| 你的目标 | 使用哪一份 | 第一步 |
+| --- | --- | --- |
+| 在自己的项目里用 Skill | `agent-context-planner-0.2.0.zip` | 进入 `agent-context-planner/`，先免安装试用。 |
+| 用代码学习 Agent 的工作原理 | `agent-context-by-example-0.2.0.zip` | 进入 `agent-context-by-example/`，运行 `python3 -B -S -m labs.migration`。内含同一份 Skill。 |
+
+按附件名选择版本，核对同一发行版的 `SHA256SUMS.txt`。若只有 v0.1.0，请使用该版自带说明。新版不会自动迁移旧记录。
 
 ## 先免安装试一次
 
-一份报告说，新流程让成本降低了 24%。如果上下文只放得下四条短记录，**你会留下哪四条来核实这个结论？**
+一份虚构账单声称新流程节省了 24%。如果上下文只放得下四条短记录，**你会留下哪四条来核实这个结论？**
 
 打开包含 [`SKILL.md`](skills/agent-context-planner/SKILL.md) 的目录。独立包解压后进入 `agent-context-planner/`，完整项目进入 `skills/agent-context-planner/`。在这里打开能读取本地文件的助手，发送下面这段话。
 
@@ -19,6 +26,8 @@
 ```
 
 想离线核对选择，在同一目录运行下面的命令。只需要 Python 3.12+ 标准库，无需模型、API Key 或额外依赖。
+
+**Windows** 用户先用 `python --version` 确认 Python 3.12+，把全文示例中的 `python3 -B` 换成 `python -X utf8 -B`。`--current` 的 JSON 中，`sources.*.path` 相对 `--root`，统一用正斜杠 `/`，如 `records/main.json`。
 
 ```sh
 python3 -B scripts/planner.py focus assets/audit.json
@@ -32,23 +41,28 @@ python3 -B scripts/planner.py focus assets/audit.json
 
 按[项目级安装指南](skills/agent-context-planner/references/install.zh-CN.md)预览、安装并核验副本。随后把下面两段话分别发给 Codex。请替换括号里的信息，选用不参与云同步和版本控制的私有本地目录。
 
+下文的 `$agent-context-planner` 是 Codex 的调用写法。安装脚本只面向指定项目。在 Antigravity 中打开目标工作区，可用自然语言点名，例如“请读 `.agents/skills/agent-context-planner/SKILL.md`，用 Checkpoint 保存进度”。
+
 ```text
 $agent-context-planner Checkpoint
 把已核实的进度保存到【私有目录】，记录尚未确认结果的操作。
-回读后给我项目 ID、任务 ID、目录和代号，供下次恢复使用。
+回读后给我项目 ID、任务 ID、目录、代号、goal 原文（含标点）和下一步。
 ```
 
 ```text
 $agent-context-planner Resume
 从【私有目录】恢复【项目 ID / 任务 ID】，我最后确认的是第【N】代。
-先核对代号和本轮权限，代号不一致就暂停。列出变化的证据和待核操作，避免重复提交。
+先核对代号和本轮权限，代号不一致就暂停。把本轮目标与交接中的 goal 原文逐字核对。
+列出变化的证据和待核操作，避免重复提交。
 ```
 
-请在里程碑主动保存。Skill 无法监听额度，也无法补存中断前未落盘的工作。**在检查点目录之外单独保留最后确认的代号。** v0.1.0 中，如果最新整代文件消失，较早的连续记录仍可能通过检查。继续之前请核对代号。[隐私与存储说明](PRIVACY.md)
+在里程碑主动保存。Skill 无法监测额度，也无法恢复从未保存的工作。**请在状态目录外保留最后确认的代号**，用于 `resume --expected N` 和后续保存。快照与回执一起退回旧版时，两者仍可能相符。
+
+**科研与评测**　即使指标表仍显示 `reusable`，测试集或评测脚本发生变化后也要复查指标。v0.2.0 逐文件核对，跨文件依赖由你确认。[恢复指南](skills/agent-context-planner/references/handoff.md) · [隐私与存储](PRIVACY.md)
 
 ## 十分钟试例题
 
-**核算后还能省下 24% 吗？** 回到[完整项目](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.1.0/agent-context-by-example-0.1.0.zip)中含 `lab.py` 的根目录。实验独立运行，核查的正是刚才选出的四项证据。
+**核算后还能省下 24% 吗？** 回到完整项目中含 `lab.py` 的根目录。实验独立运行，核查的正是刚才选出的四项证据。
 
 ```sh
 python3 -B lab.py demo
@@ -64,7 +78,7 @@ python3 -B lab.py run --strategy truncate --position end --trace
 
 ## Agent Context by Example
 
-配套课程从刚才的决策讲起。你可以跟着 Skill 的动作选课，也可以从第 00 课依次完成七节实验。
+配套课程从刚才的决策讲起。你可以跟着 Skill 的动作选课，也可以从第 00 课依次完成八节实验。
 
 | Skill 动作 | 亲手验证 | 对应课程 |
 | --- | --- | --- |
@@ -73,6 +87,9 @@ python3 -B lab.py run --strategy truncate --position end --trace
 | Checkpoint | 保存时让进程退出，观察哪些工作还在。 | [04 中断恢复](learn/04-recovery/README.md) |
 | Resume | 核对变更和已完成的操作，避免交接后重复提交。 | [04 中断恢复](learn/04-recovery/README.md) · [05 交接与协作](learn/05-handoff/README.md) |
 | Evaluate | 把失败的任务也算进去，短提示还省吗？ | [06 评测与取舍](learn/06-evaluation/README.md) |
+| 升级与恢复 | 只丢回执和整代消失有什么不同？第 3 代还能回滚吗？ | [07 迁移与回滚](learn/07-migration/README.md) |
+
+在完整项目根目录运行 `python3 -B -S -m labs.migration`。合成账单从第 2 代续写到第 3 代，合计 103 元。只移走回执时出现 `receipt_missing`。再移走对应快照，独立代号会触发 `generation_mismatch`。练习只操作临时副本。
 
 > **规划于 2026 年 12 月，仅供现阶段学习与实践。** 随着模型和运行环境演进，未来某些任务可能不再需要手动管理上下文。升级后先复测默认行为，移除无助于当前任务的步骤。
 
@@ -89,7 +106,7 @@ python3 -B lab.py run --strategy truncate --position end --trace
 
 **先分清两本账。** 例题里的 A 和 B 是正在核验的两份虚构账单。实验中的 `full`、`truncate` 和 `focus` 是查验这两份账单的方法。前者用成本点计量，后者记录每轮实际组装的 UTF-8 字节和工具调用次数。两者都不能直接换算成模型费用。
 
-复现入口预期打印七行 PASS，逐项结果见[复现指南](docs/REPRODUCE.zh-CN.md)。离线脚本不会启动模型，也不会修改真实账户。两种语言的教程和报告都已提供，命令提示与合成数据保留中文。
+复现入口预期打印八行 PASS，逐项结果见[复现指南](docs/REPRODUCE.zh-CN.md)。离线脚本不会启动模型，也不会修改真实账户。两种语言的教程和报告都已提供，命令提示与合成数据保留中文。
 
 ## 比较策略 · 哪些工作值得省？
 
@@ -143,7 +160,7 @@ python3 -B lab.py run --case better --trace
 >
 > 请使用同一 Skill 的 Focus。我已经核对主调用金额，下一步只想确认摘要费。列出现在需要的字段、暂缓项、回查条件和停止条件。
 
-> 请读取 `skills/agent-context-planner/SKILL.md`，用 Checkpoint 保存本轮已核实的结果。额度将尽，先停止新分支。在我授权的本地任务目录保存，告诉我项目、任务、目录、代号和下一步。没有写权限时仅给最短便条。
+> 请读取 `skills/agent-context-planner/SKILL.md`，用 Checkpoint 保存本轮已核实的结果。额度将尽，先停止新分支。在我授权的本地任务目录保存，告诉我项目、任务、目录、代号、`goal` 原文和下一步。没有写权限时仅给最短便条。
 >
 > 请按同一个 Skill 的 Resume 恢复这项任务。根据我本轮的目标、可读来源与上次返回的状态目录，列出能复用、已变化和必须暂停的内容。先确认可能已生效的操作。不要自动重发或写入云端。
 

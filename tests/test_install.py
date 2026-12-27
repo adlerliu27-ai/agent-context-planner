@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -5,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1] / "skills/agent-context-planner"
 
@@ -13,15 +15,17 @@ class ProjectInstallation(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.base = Path(tmp.name)
+        self.base = Path(tmp.name).resolve()
         self.project = self.base / "练习 project"
         self.project.mkdir()
         self.dest = self.project / ".agents/skills/agent-context-planner"
 
-    def command(self, *options, source=SOURCE, result=0):
-        proc = subprocess.run([sys.executable, "-B", "-S", str(source / "scripts/install.py"),
-                               "--project", str(self.project), *options],
-                              capture_output=True, text=True, cwd=self.base, timeout=15)
+    def command(self, *options, source=SOURCE, result=0, project=None):
+        proc = subprocess.run(
+            [sys.executable, "-B", "-S", "-X", "utf8", str(source / "scripts/install.py"),
+             "--project", str(project or self.project), *options],
+            capture_output=True, encoding="utf-8", cwd=self.base, timeout=15,
+        )
         self.assertEqual(proc.returncode, result, proc.stderr)
         return proc.stdout
 
@@ -32,8 +36,9 @@ class ProjectInstallation(unittest.TestCase):
         self.command("--apply")
         self.assertEqual((self.dest / "LICENSE").read_bytes(), (SOURCE / "LICENSE").read_bytes())
         self.command("--check")
-        p = subprocess.run([sys.executable, "-B", "-S", "scripts/planner.py", "focus",
-                            "assets/audit.json"], cwd=self.dest, capture_output=True)
+        p = subprocess.run([sys.executable, "-B", "-S", "-X", "utf8", "scripts/planner.py", "focus",
+                            "assets/audit.json"], cwd=self.dest, capture_output=True,
+                           encoding="utf-8")
         self.assertEqual(p.returncode, 0)
 
     def test_no_replacement_and_drift_detection(self):
@@ -49,7 +54,7 @@ class ProjectInstallation(unittest.TestCase):
         shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns(".local", "__pycache__"))
         (src / ".local").mkdir()
         for f in [".local/draft.json", "references/extra.md", ".env"]:
-            (src / f).write_text("sample")
+            (src / f).write_text("sample", encoding="utf-8")
         self.command("--apply", source=src)
         for f in [".local", "references/extra.md", ".env"]:
             self.assertFalse((self.dest / f).exists())
@@ -63,6 +68,36 @@ class ProjectInstallation(unittest.TestCase):
             self.skipTest("symlink creation unavailable")
         self.command("--apply", result=2)
         self.assertEqual(list(outside.iterdir()), [])
+
+    def test_install_rejects_junctions_before_writing(self):
+        spec = importlib.util.spec_from_file_location("installer", SOURCE / "scripts/install.py")
+        installer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(installer)
+        project = self.project.resolve()
+        for link in (project, project / ".agents"):
+            with self.subTest(link=link), patch.object(Path, "is_junction", lambda p: p == link):
+                with self.assertRaises(ValueError):
+                    installer.run(project, apply=True, check=False)
+                self.assertEqual(list(project.iterdir()), [])
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows directory junctions")
+    def test_ntfs_junctions_refuse_installation(self):
+        import _winapi
+
+        outside = self.base / "other"
+        outside.mkdir()
+        for link in (self.base / "alias", self.project / ".agents"):
+            with self.subTest(link=link):
+                try:
+                    _winapi.CreateJunction(str(outside), str(link))
+                    self.assertTrue(link.is_junction())
+                    self.assertFalse(link.is_symlink())
+                    target = link if link.parent == self.base else self.project
+                    self.assertEqual(self.command("--apply", project=target, result=2), "")
+                    self.assertEqual(list(outside.iterdir()), [])
+                finally:
+                    if link.is_junction():
+                        link.rmdir()
 
     def test_missing_project(self):
         self.project = self.base / "typo"

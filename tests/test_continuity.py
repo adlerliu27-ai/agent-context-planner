@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -17,7 +18,7 @@ class ContinuityTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.base = Path(work.name)
+        self.base = Path(work.name).resolve()
         self.store = self.base / "sessions"
         self.root = self.base / "evidence"
         self.root.mkdir()
@@ -42,9 +43,9 @@ class ContinuityTests(unittest.TestCase):
         def snapshot():
             return {p: p.read_bytes() for p in self.store.rglob("*") if p.is_file()}
         old = snapshot()
-        run = subprocess.run([sys.executable, "-B", str(DIR / "scripts/continuity.py"),
+        run = subprocess.run([sys.executable, "-X", "utf8", "-B", str(DIR / "scripts/continuity.py"),
                               "resume", "--store", str(self.store), "--root", str(self.root),
-                              "--current", str(path)], text=True, capture_output=True)
+                              "--current", str(path)], encoding="utf-8", capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         result = json.loads(run.stdout)
         self.assertEqual(result["reusable"]["main"]["note"], "账单主项 10")
@@ -54,7 +55,7 @@ class ContinuityTests(unittest.TestCase):
 
     def test_rerun_only_changed_dependency_even_with_same_revision(self):
         self.save()
-        (self.root / "main").write_text("11")
+        (self.root / "main").write_text("11", encoding="utf-8")
         plan = self.resume()
         self.assertEqual(plan["changed"]["main"], "content")
         self.assertEqual(plan["next_read"], "main")
@@ -111,10 +112,15 @@ class ContinuityTests(unittest.TestCase):
                 self.save(current=data)
         with self.assertRaises(ValueError):
             self.save(current=dict(self.current, task="../orphan"))
+
+    def test_refuse_symlink_source(self):
         target = self.base / "outside"
-        target.write_text("10")
+        target.write_text("10", encoding="utf-8")
         (self.root / "main").unlink()
-        (self.root / "main").symlink_to(target)
+        try:
+            (self.root / "main").symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
         with self.assertRaises(ValueError):
             self.save()
 
@@ -162,27 +168,35 @@ class ContinuityTests(unittest.TestCase):
 
     def test_two_processes_cannot_commit_the_same_generation(self):
         current = self.base / "current.json"
-        current.write_text(json.dumps(self.current))
+        current.write_text(json.dumps(self.current), encoding="utf-8")
         clients = []
         for tag in ("one", "two"):
             packet = self.base / f"{tag}.json"
-            packet.write_text(json.dumps(dict(self.data, next=tag)))
+            packet.write_text(json.dumps(dict(self.data, next=tag)), encoding="utf-8")
             clients.append(subprocess.Popen(
-                [sys.executable, "-B", str(DIR / "scripts/continuity.py"),
+                [sys.executable, "-X", "utf8", "-B", str(DIR / "scripts/continuity.py"),
                  "checkpoint", "--store", str(self.store), "--root", str(self.root),
                  "--current", str(current), "--input", str(packet), "--base", "0"],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8"))
         results = [child.communicate(timeout=15) for child in clients]
         codes = [child.returncode for child in clients]
-        self.assertEqual(sorted(codes), [0, 2], results)
+        # On Windows an unlocked peer can see an incomplete pair and fail closed.
+        if os.name == "nt" and sorted(codes) == [0, 3]:
+            output, error = results[codes.index(3)]
+            self.assertEqual(output, "")
+            conflict = json.loads(error)
+            self.assertFalse(conflict["recovery_allowed"])
+            self.assertIn(conflict["status"], {"receipt_missing", "snapshot_missing"})
+        else:
+            self.assertEqual(sorted(codes), [0, 2], results)
         self.assertEqual(self.resume()["historical_hint"], ("one", "two")[codes.index(0)])
         self.assertEqual(self.resume()["generation"], 1)
 
     def test_reject_altered_checkpoint_even_when_json_parses(self):
         self.save()
         path = self.store / "cost/run-1/checkpoints/00000001.json"
-        modified = json.loads(path.read_text())
+        modified = json.loads(path.read_text(encoding="utf-8"))
         modified["snapshot"]["facts"]["main"]["note"] = "unverified change"
-        path.write_text(json.dumps(modified))
+        path.write_text(json.dumps(modified), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "损坏"):
             self.resume()

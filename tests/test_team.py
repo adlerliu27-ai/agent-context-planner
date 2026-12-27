@@ -101,13 +101,13 @@ class TeamTests(unittest.TestCase):
             team.run("unknown")
 
     def test_cli_prints_simulation_label_and_replayable_json(self):
-        cmd = [sys.executable, "-B", "-m", "labs.team"]
-        plain = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=8)
+        cmd = [sys.executable, "-B", "-S", "-X", "utf8", "-m", "labs.team"]
+        plain = subprocess.run(cmd, cwd=ROOT, capture_output=True, encoding="utf-8", timeout=8)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         self.assertIn("规则模拟", plain.stdout)
         self.assertIn("already_applied", plain.stdout)
         output = subprocess.run([*cmd, "--json"], cwd=ROOT, capture_output=True,
-                                text=True, timeout=8)
+                                encoding="utf-8", timeout=8)
         self.assertEqual(output.returncode, 0, output.stderr)
         result = json.loads(output.stdout)
         self.assertEqual(result["simulation"], "offline_rules")

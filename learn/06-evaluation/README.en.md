@@ -102,4 +102,4 @@ Compare the [nine independent assistant trials](../../reports/m3.en.md) separate
 
 </details>
 
-[Previous · Coordinate a handoff](../05-handoff/README.en.md) · [Return to the project](../../README.md)
+[Previous · Coordinate a handoff](../05-handoff/README.en.md) · [Return to the project](../../README.md) · [Next · Migration and rollback](../07-migration/README.en.md)

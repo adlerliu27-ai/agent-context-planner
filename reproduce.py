@@ -43,8 +43,8 @@ def pilot(text):
 
 
 def cli(*args, code=0):
-    p = subprocess.run([sys.executable, "-B", "-S", *args], cwd=ROOT,
-                       capture_output=True, text=True, encoding="utf-8", timeout=30)
+    p = subprocess.run([sys.executable, "-B", "-S", "-X", "utf8", *args], cwd=ROOT,
+                       capture_output=True, encoding="utf-8", timeout=30)
     require(p.returncode == code, " ".join(args) + " " + p.stderr[:250])
     return json.loads(p.stdout)
 
@@ -81,12 +81,20 @@ def reproduce():
     reports = [pilot((ROOT / "reports" / f"m3.{lang}.md").read_text(encoding="utf-8"))
                for lang in ("en", "zh-CN")]
     require(reports[0] == reports[1], "reports disagree")
+    migration = cli("-m", "labs.migration", "--json")
+    require(migration == dict(generations=[2, 3], legacy="legacy_expected", effect="skip",
+                              next_read="fee", total_cny=103, receipt_loss="receipt_missing",
+                              pair_loss="generation_mismatch", rollback="rolled_back",
+                              advanced="destination_advanced"), "migration")
     return dict(context_bytes=frames, recovery=generations, team_reads=reads,
                 transfer=len(transfer), retained=retained, synthetic_per_pass=sample,
-                pilot_arithmetic=reports[0])
+                pilot_arithmetic=reports[0], migration=migration)
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     options = parser.parse_args()

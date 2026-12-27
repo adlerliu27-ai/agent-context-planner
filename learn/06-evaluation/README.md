@@ -75,4 +75,4 @@ python3 -B -m evals.activation
 
 </details>
 
-[返回首页](../../README.zh-CN.md) · [迁移案例](../../cases/transfer/README.md) · [Skill 入口](../../skills/agent-context-planner/SKILL.md)
+[返回首页](../../README.zh-CN.md) · [迁移案例](../../cases/transfer/README.md) · [Skill 入口](../../skills/agent-context-planner/SKILL.md) · [下一课 · 迁移与回滚](../07-migration/README.md)

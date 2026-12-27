@@ -4,6 +4,8 @@
 
 **Try it without installing.** Use an extracted copy of the Skill. Start in the directory containing [SKILL.md](../SKILL.md), either `skills/agent-context-planner` in the full project or `agent-context-planner` in the standalone archive. Commands below use a POSIX shell and Python 3.12+ with the standard library. The assistant can read the guide directly. Python runs the optional scripts. No API key, package manager or background service is required.
 
+**Windows PowerShell** · Check `python --version` for Python 3.12+. Use `python -X utf8 -B` in place of `python3 -B` in all examples. In the recovery manifest (`--current`), use forward slashes for `sources.*.path` relative to `--root`, for example `records/main.json`.
+
 ```sh
 python3 --version
 python3 -B scripts/planner.py design assets/simple.json
@@ -15,6 +17,8 @@ Expect a fixed-program recommendation (`固定程序`) and three groups named of
 ## Optional Codex project setup
 
 Read the source first. For scope and discovery see [OpenAI's skills guide](https://developers.openai.com/codex/skills/). Choose a trusted, existing target project where you can create files. Change the first line to that project's path. Keep the extracted source separate. Run each line from the source Skill directory.
+
+In PowerShell, set `$project = 'C:/work/my project'` to your own existing project path instead of using the first line. Keep `"$project"` in each command and apply the Windows Python substitution above.
 
 ```sh
 project="/absolute/path/to/your project"
@@ -33,8 +37,24 @@ Open Codex in the target project. If discovery has not refreshed, restart Codex.
 
 Expect a direct program recommendation and no edits. If the Skill is missing, check for an extra nesting level above SKILL.md, the project scope and other Skills with the same name. You can also ask the assistant to read SKILL.md by path. The standalone commands work independently of discovery.
 
+## Antigravity and other hosts
+
+The installer writes only to the selected project's `.agents/skills/`. It does not install into `~/.agents/skills/`, configure hooks or guarantee automatic discovery. Open that project as your workspace. A separately opened repository may miss a Skill installed in its parent. In Antigravity, try a plain-language request in the workspace.
+
+> Read `.agents/skills/agent-context-planner/SKILL.md` and use Focus to list the records needed for this audit. Only plan the lookup.
+
+With an extracted copy, give the actual path to `SKILL.md`. Check each host's workspace and user settings separately. In a separate Antigravity hook test with v0.1.0, `initialNumSteps` counted internal steps, including tool activity. A single conversation turn could add many steps.
+
 ## Update and remove
 
-Check for local edits and private state first. Move **only** the installed `agent-context-planner` folder to a private backup outside all Skill discovery paths. Restart the host if needed. For upgrades, preview, apply and check from a fresh source. Preserve any user data separately. Never recursively copy a working directory into a shared project. A project installation may be visible to version control. Review changes before sharing.
+**Upgrading from v0.1.0.** Try v0.2.0 in a separate project first. Replacing the Skill and moving a task are separate decisions. The installer never converts a store.
 
-State uses plaintext JSON. Keep it in a trusted, private, unsynced location outside the install. Checkpoint writes require hard links on the same filesystem. No script can monitor subscription limits or recover unsaved progress. See [handoff behavior](guide.en.md#checkpoint).
+1. **Rehearse.** Extract a fresh copy. Run the [project setup](#optional-codex-project-setup) above against a private, empty project. Check for `VERIFIED 27`.
+2. **Preserve local choices.** Pause the host and writers. Identify the active Skill, same-name copies, policy changes and private work files. Back up the old installation and state separately outside discovery paths and version control. Keep original stores intact.
+3. **Switch the project copy.** Move only the old project's `.agents/skills/agent-context-planner/` out of discovery. Repeat preview, install and verification against the target project from the new source. Check the stock files before restoring any approved local policy, such as `allow_implicit_invocation: false` under `policy` in `agents/openai.yaml`. The installer does not merge preferences. A locally edited policy will cause a later stock `--check` to report a difference.
+4. **Check scope.** Reopen the host and confirm which copy handles an explicit request. If setup failed, preserve the partial copy separately and restore the previous installation. The installer cannot replace a user-wide Skill.
+5. **Choose per task.** Use a fresh store for new work. To inspect v0.1.0 history, use v0.2.0 `resume` with the last independently confirmed `--expected N`. To keep saving, follow [adoption, verification and rollback](guide.en.md#adopt-a-legacy-task-or-roll-back). Only an unchanged task at its adopted generation can be rolled back. Never use v0.1.0 on a new or sealed store.
+
+**Removal.** Move the installed Skill outside discovery. Preserve private state and local edits separately. Restart the host if needed. Check project changes before sharing.
+
+State uses plaintext JSON. Save outside the installation in a trusted, private, unsynced directory. The filesystem must support hard links. No script can monitor subscription limits or recover unsaved progress. See [handoff behavior](guide.en.md#checkpoint).

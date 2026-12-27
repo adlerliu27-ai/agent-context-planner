@@ -1,5 +1,6 @@
 """Offline routing probe. No host configuration or automatic execution."""
 import re
+import sys
 
 
 def suggest(request):
@@ -20,6 +21,9 @@ def suggest(request):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     # Wording probes include hard negatives and paraphrases outside the unit tests.
     prompts = [
         ("direct", "计算 81 除以 9"),

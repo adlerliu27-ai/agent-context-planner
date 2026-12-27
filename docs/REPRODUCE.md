@@ -2,9 +2,15 @@
 
 [中文](REPRODUCE.zh-CN.md) · [Home](../README.md) · [Skill only](../skills/agent-context-planner/references/install.md)
 
-Use the complete extracted project, with its original UTF-8 files and LF line endings. Open the directory containing `lab.py`. This guide targets a POSIX shell with Python 3.12 or later. The v0.1.0 packages were checked with Python 3.12.14 and 3.14.6 on macOS. An environment with temporary storage and hard-link support is required for the recovery experiments. No third-party Python packages or network access are needed.
+Use the complete extracted project, with its original UTF-8 files and LF line endings. Open the directory containing `lab.py`. This guide targets a POSIX shell with Python 3.12 or later. The v0.2.0 project was tested locally with Python 3.12.14 and 3.14.6 on macOS. An environment with temporary storage and hard-link support is required for the recovery experiments. No third-party Python packages or network access are needed.
+
+**Windows PowerShell** · Verify Python 3.12+ with `python --version` and replace `python3 -B` with `python -X utf8 -B` throughout. For Skill recovery, write `sources.*.path` in the `--current` JSON relative to `--root` with forward slashes, for example `records/main.json`.
 
 ## Run the offline checks
+
+v0.1.0 has seven offline checks and lacks the migration commands. See the [upgrade guide](UPGRADE.md) before opening an old task. On Windows, extract the full project to a short, private, unsynced NTFS path. Check that the system temporary directory also supports hard links and junctions. Run `python -X utf8 -B -S verify_windows.py` in the folder containing `lab.py`. The script checks CP936 and UTF-8 pipes, compares all eight results and tries a temporary project installation.
+
+This version includes 183 tests. Windows must pass all three native junction tests for checkpoint access, migration and installation. Only four named symlink tests may skip when creation is unavailable. Review each `SKIP` line. Other platforms skip the three native tests and simulate a blocked rollback rename. See [Windows troubleshooting](UPGRADE.md) before retrying a failed write.
 
 ```sh
 python3 -B -S reproduce.py
@@ -12,7 +18,7 @@ python3 -B -S reproduce.py --json
 python3 -B -S -m unittest discover -s tests
 ```
 
-The standard-library runner starts local child processes. A normal run prints seven PASS lines. It exits 2 on a failed check. The test suite covers additional cases, including refused actions, missing inputs, permission changes, concurrent writers, interrupted saves and project-local installation. No installation into a real project is necessary. Tests create disposable directories.
+The standard-library runner starts local child processes. A normal run prints eight PASS lines. It exits 2 on a failed check. The test suite covers additional cases, including refused actions, missing inputs, permission changes, concurrent writers, interrupted saves and project-local installation. No installation into a real project is necessary. Tests create disposable directories.
 
 | Output | Expected | What you verified |
 | --- | --- | --- |
@@ -23,12 +29,14 @@ The standard-library runner starts local child processes. A normal run prints se
 | retained | 2, 4 | Strategies keeping all three evidence spans at 500 and 2000 bytes. |
 | synthetic_per_pass | 1300, 2160, 1045 | Token arithmetic on the deliberately artificial example. |
 | pilot_arithmetic | −10.71%, +0.34% | Total token changes for blank form and Focus versus default. |
+| migration | 2 → 3, 103 CNY | [Lesson 07](../learn/07-migration/README.en.md) checks a missing receipt, a missing pair and refusal to discard a new save. |
 
 ## Inspect a result
 
 ```sh
 python3 -B lab.py run --strategy focus --trace --json
 python3 -B -m labs.recovery demo --json
+python3 -B -S -m labs.migration --json
 python3 -B -m labs.team --json
 python3 -B -m labs.transfer --json
 python3 -B -m labs.replay --budget 500 --json
@@ -44,7 +52,7 @@ python3 -B lab.py run --strategy truncate --trace
 python3 -B lab.py run --strategy truncate --position end --trace
 ```
 
-For manual interruption, use a new store for each experiment. See [lesson 04](../learn/04-recovery/README.en.md). An old store changes the starting generation. The crash demo writes temporary state under `.local/tmp` in the project, then removes its disposable directory. User-selected stores persist in plaintext.
+For manual interruption, use a new store for each experiment. See [lesson 04](../learn/04-recovery/README.en.md). An old store changes the starting generation. The crash demo and migration lesson use disposable directories in the temporary storage area. User-selected stores persist in plaintext.
 
 ## What can be repeated?
 

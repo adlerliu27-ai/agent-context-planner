@@ -29,9 +29,8 @@ def execute(store, case="audit", budget=8):
     if budget < 1 or case not in ("audit", *OVERRIDES):
         raise ValueError("预算至少为 1，案例必须来自内置账单")
     current = manifest(case)
-    folder = journal._directory(store, current)
-    if folder.exists() and any(folder.glob("*.json")):
-        plan = journal.resume(store, ROOT, current)
+    plan = journal.resume(store, ROOT, current, allow_empty=True)
+    if plan is not None:
         if plan["effects"] or plan["blocked"]:
             raise ValueError("教学任务不应有外部操作或不可读来源，请先核实状态")
         base, facts, changed = plan["generation"], plan["reusable"], plan["changed"]
@@ -92,13 +91,13 @@ def _interrupted_child(store):
 
 
 def demo():
-    scratch = PROJECT / ".local" / "tmp"
-    scratch.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="m2-", dir=scratch) as temp:
+    with tempfile.TemporaryDirectory(prefix="m2-") as temp:
+        scratch = Path(temp).resolve()
+
         def run_child(key, *extra):
-            proc = subprocess.run([sys.executable, "-B", "-m", "labs.recovery", "run", "--store",
-                                   str(Path(temp) / key), "--json", *extra],
-                                  cwd=PROJECT, capture_output=True, text=True, timeout=20)
+            proc = subprocess.run([sys.executable, "-X", "utf8", "-B", "-m", "labs.recovery", "run", "--store",
+                                   str(scratch / key), "--json", *extra],
+                                  cwd=PROJECT, capture_output=True, encoding="utf-8", timeout=20)
             if proc.returncode:
                 raise RuntimeError(proc.stderr)
             return json.loads(proc.stdout)
@@ -106,8 +105,8 @@ def demo():
         first = run_child("planned", "--budget", "3")
         resumed = run_child("planned")
         changed = run_child("planned", "--case", "better")
-        crash = Path(temp) / "abrupt"
-        proc = subprocess.run([sys.executable, "-B", "-c",
+        crash = scratch / "abrupt"
+        proc = subprocess.run([sys.executable, "-X", "utf8", "-B", "-c",
                                "from labs.recovery import _interrupted_child; import sys; "
                                "_interrupted_child(sys.argv[1])", str(crash)], cwd=PROJECT, timeout=20)
         folder = journal._directory(crash, manifest("audit"))
@@ -156,6 +155,9 @@ def main():
             data = execute(args.store, args.case, args.budget)
         else:
             data = demo()
+    except journal.StateConflict as exc:
+        print(json.dumps(exc.report), file=sys.stderr)
+        raise SystemExit(3) from None
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))
     if args.mode and args.json:
@@ -175,4 +177,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     main()
