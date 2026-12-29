@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from verify_windows import check_report
+from verify_windows import MINIMUM_TESTS, check_report
 from tests.test_generation_guard import CLI, StoreCase, journal
 
 
@@ -133,12 +133,18 @@ class WindowsReportTests(unittest.TestCase):
         allowed = "test_redirected_parent_rejected"
         reason = "symlink creation unavailable"
         log = "\n".join(f"{name} (case) ... ok" for name in native)
-        log += f"\n{allowed} (case) ... skipped '{reason}'\nRan 183 tests in 1s\nOK (skipped=1)\n"
-        self.assertEqual(check_report(log, windows=True)[0], 183)
+        for name in ("test_source_review", "test_card_public", "test_scoped"):
+            log += f"\ntest_example ({name}.Case.test_example) ... ok"
+        log += f"\n{allowed} (case) ... skipped '{reason}'\nRan {MINIMUM_TESTS} tests in 1s\nOK (skipped=1)\n"
+        self.assertEqual(check_report(log, windows=True)[0], MINIMUM_TESTS)
+        self.assertEqual(check_report(log.replace("\n", "\r\n"), windows=True)[0], MINIMUM_TESTS)
+        self.assertEqual(check_report(log.replace(allowed, "test_fail_closed_on_symlink"),
+                                      windows=True)[0], MINIMUM_TESTS)
         for invalid in (log.replace(native[-1], "test_other"),
+                        log.replace("test_scoped", "test_other"),
                         log.replace(allowed, "test_other"),
                         log.replace(reason, "different reason"),
                         log.replace("skipped=1", "skipped=2"),
-                        log.replace("183 tests", "179 tests")):
+                        log.replace(f"{MINIMUM_TESTS} tests", "183 tests")):
             with self.subTest(report=invalid), self.assertRaises(SystemExit):
                 check_report(invalid, windows=True)

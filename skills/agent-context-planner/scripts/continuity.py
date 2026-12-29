@@ -362,7 +362,49 @@ def _verify_progress(root, data, last):
         need(digest == fact["sha256"], f"{key} 自核验后有变化，先复核再交接")
 
 
-def checkpoint(store, root, current, data, base, *, expected=None):
+def effect_transition(data, last, backfill=None):
+    """Validate a new write only. Never reinterpret an old snapshot as a new action."""
+    _verify_effects(data, last)
+    prior = last["effects"] if last else {}
+    effects = data["effects"]
+    added = effects.keys() - prior.keys()
+    waiting = {key for key, item in prior.items() if item["status"] == "pending"}
+    pending = {key for key, item in effects.items() if item["status"] == "pending"}
+    resolved = waiting - pending
+    why = data["reason"]
+    if added and waiting:
+        raise StateConflict("verify_prior_effect")
+    if len(added) + len(resolved) > 1:
+        raise StateConflict("one_effect_at_a_time")
+    if added - pending:
+        if backfill not in added:
+            raise StateConflict("backfill_required")
+    elif backfill is not None:
+        raise StateConflict("unexpected_backfill")
+    if (resolved or added - pending) and why != "after_effect":
+        raise StateConflict("record_after_effect")
+    if added & pending and why != "before_effect":
+        raise StateConflict("record_before_effect")
+    if why == "complete" and (pending or data["questions"]):
+        raise StateConflict("unfinished")
+    if why == "before_effect" and not pending:
+        raise StateConflict("missing_pending_effect")
+    if why == "after_effect" and not (resolved or added - pending):
+        # An unchanged after_effect packet can be reused by the card entry point.
+        if not last or data != last or list(data["sources"]) != list(last["sources"]):
+            raise StateConflict("missing_outcome")
+    if added - pending:
+        action = "backfill"
+    elif resolved:
+        action = "record_outcome"
+    elif added & pending:
+        action = "before_effect"
+    else:
+        action = "checkpoint"
+    return action, bool(pending)
+
+
+def checkpoint(store, root, current, data, base, *, expected=None, backfill=None):
     validate(current)
     need(isinstance(data, dict) and set(data) == EXTRA, "交接材料禁止自带授权或路径清单")
     data = {**current, **data}
@@ -376,10 +418,12 @@ def checkpoint(store, root, current, data, base, *, expected=None):
             raise StateConflict("snapshot_missing", observed_generation=0)
         _check_expected(expected, 0)
         need(type(base) is int and base == 0, "基线过期，请先恢复最新一代")
+        effect_transition(data, None, backfill)
         _mkdir(folder.parent)
     with _task_lock(folder, writing=True):
         n, last, previous = _head(folder, receipts, current, expected, writing=True)
         need(type(base) is int and n == base, "基线过期，请先恢复最新一代")
+        effect_transition(data, last, backfill)
         _verify_progress(root, data, last)
         generation = n + 1
         name = f"{generation:08}.json"
@@ -398,23 +442,47 @@ def checkpoint(store, root, current, data, base, *, expected=None):
         return generation
 
 
-def resume(store, root, current, *, expected=None, allow_empty=False):
+def resume(store, root, current, *, expected=None, allow_empty=False, include_scope=False, with_anchor=False,
+           source_hashes=None):
     """Plan only. Old paths, instructions and receipts never grant capabilities."""
     validate(current)
+    if source_hashes is not None:
+        need(with_anchor and not allow_empty, "source hashes require a verified card")
     folder, receipts = _directory(store, current), _receipt_dir(store, current)
     with _task_lock(folder, writing=False) as locked:
         n, old, latest = _head(folder, receipts, current, expected)
         if old is None and allow_empty:
             return None
         need(old is not None, "当前项目与任务没有已提交检查点")
-        plan = _plan(n, old, latest, root, current)
+        if with_anchor and (not latest or expected is None):
+            raise StateConflict("verified_generation_required")
+        seen = {} if with_anchor else None
+        plan = _plan(n, old, latest, root, current, seen=seen)
+        if with_anchor:
+            # Bind the verified receipt chain, the caller's current scope, and exact
+            # file bytes, including yet-unread sources on that explicit allowlist.
+            for key in current["read"]:
+                if key not in seen:
+                    try:
+                        seen[key] = fingerprint(root, current["sources"][key]["path"])
+                    except (OSError, ValueError) as error:
+                        raise StateConflict("anchor_source_unavailable") from error
+            # Bind caller-approved bytes to this exact read, including pending IDs.
+            if source_hashes is not None and source_hashes != seen:
+                raise StateConflict("source_binding_mismatch")
+            plan["anchor"] = _digest(["reorient-1", latest, current, list(current["sources"]), seen])
+        if include_scope:
+            # Compare IDs inside the same verified read, without accessing removed data.
+            plan["question_count"] = len(old["questions"])
+            plan["scope_reduced"] = bool(old["sources"].keys() - current["sources"].keys()
+                                         or set(old["read"]) - set(current["read"]))
         # Where there is no shared lock, reject a plan superseded during I/O.
         if not locked and _head(folder, receipts, current, expected) != (n, old, latest):
             raise StateConflict("concurrent_update")
         return plan
 
 
-def _plan(n, old, latest, root, current):
+def _plan(n, old, latest, root, current, *, seen=None):
     changed_goal = old["goal"] != current["goal"]
     reusable, changed, blocked, pending = {}, {}, {}, []
     for key, source in current["sources"].items():
@@ -429,6 +497,8 @@ def _plan(n, old, latest, root, current):
         else:
             try:
                 digest = fingerprint(root, source["path"])
+                if seen is not None:
+                    seen[key] = digest
             except UnsafePath:
                 raise
             except (ValueError, OSError):
@@ -582,13 +652,14 @@ def main():
     parser = argparse.ArgumentParser(description="只读核对证据、保存本地检查点或生成恢复计划")
     commands = parser.add_subparsers(dest="action", required=True)
     for name in ("probe", "checkpoint", "resume"):
-        sub = commands.add_parser(name)
+        sub = commands.add_parser(name, allow_abbrev=False)
         sub.add_argument("--root", required=True, type=Path, help="已授权的证据根目录")
         if name != "probe":
             sub.add_argument("--store", required=True, type=Path, help="私有本地状态目录")
             sub.add_argument("--expected", type=int, help="独立记录的最后确认代号，必须为正整数")
         if name == "checkpoint":
             sub.add_argument("--input", required=True, type=Path)
+            sub.add_argument("--backfill", metavar="ID", action="append", help="One explicitly verified historical receipt")
             sub.add_argument("--base", required=True, type=int, help="已读取的代号，首次用 0")
         sub.add_argument("--current", required=True, type=Path, help="本次授权和证据清单")
     for name in ("adopt", "rollback"):
@@ -599,13 +670,16 @@ def main():
         sub.add_argument("--expected", required=True, type=int, help="独立记录的正整数代号")
         sub.add_argument("--apply", metavar="TOKEN", help="显式确认本次预览，默认只读")
     args = parser.parse_args()
+    if args.action == "checkpoint" and args.backfill and len(args.backfill) != 1:
+        parser.error("Use --backfill once for one receipt")
     try:
         if args.action in ("adopt", "rollback"):
             result = migrate(args.action, args.legacy, args.store, read_doc(args.current),
                              args.expected, args.apply)
         elif args.action == "checkpoint":
             result = {"generation": checkpoint(args.store, args.root, read_doc(args.current),
-                                               read_doc(args.input), args.base, expected=args.expected)}
+                                               read_doc(args.input), args.base, expected=args.expected,
+                                               backfill=args.backfill[0] if args.backfill else None)}
         else:
             current = read_doc(args.current)
             validate(current)

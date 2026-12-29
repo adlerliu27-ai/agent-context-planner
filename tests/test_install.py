@@ -49,6 +49,18 @@ class ProjectInstallation(unittest.TestCase):
         self.command("--check", result=2)
         self.assertEqual(entry.read_text(encoding="utf-8"), "local changes")
 
+    def test_extra_file_or_empty_directory_blocks_verification(self):
+        self.command("--apply")
+        local = self.dest / "local.md"
+        local.write_bytes(b"project notes")
+        self.command("--check", result=2)
+        self.assertEqual(local.read_bytes(), b"project notes")
+        local.unlink()
+        extra = self.dest / "assets/extra"
+        extra.mkdir()
+        self.command("--check", result=2)
+        self.assertTrue(extra.is_dir())
+
     def test_only_shipped_files(self):
         src = self.base / "copy"
         shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns(".local", "__pycache__"))

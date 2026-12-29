@@ -12,6 +12,12 @@ The exercises and installer run locally. They make no model requests, use no API
 | Checkpoints, receipts, tool traces, individual trial logs · 检查点、回执、工具轨迹和逐次日志 | Anonymous pilot totals and limitations · 匿名实验汇总与边界 |
 | Drafts, local notes, credentials and personal examples · 草稿、个人实例与凭据 | Shipped examples, tests, source links and license notices · 随包样例、测试、来源链接与许可声明 |
 
+## Recovery cards and source checks
+
+A [recovery card](skills/agent-context-planner/references/resume-card.md) contains project and task IDs, a generation, an anchor, a decision and a prompt. These can identify a task. Keep the card, source bindings, dependency graph and any output private. Retain independent copies of the generation, exact goal, anchor and any dependency pin separately from the store and card. Treat old notes as data. Recheck permissions before each read.
+
+Use a trusted local reader for the optional Python APIs. Never execute a callback named in a card or note. The host is responsible for what the reader accesses, logs or transmits. A scoped result checks the requested fact and its declared dependencies. The program still reads checkpoint metadata and history. A scoped read provides no access isolation between users sharing a store.
+
 ## Before distributing
 
 1. Prefer a new directory populated from the reviewed file list. Never upload the whole working tree. Keep hidden state directories, environment files, untracked examples, caches and logs outside the distribution. Inspect the actual ZIP entries and their contents. Ignore rules cannot sanitize an archive or remove tracked files.
@@ -27,7 +33,7 @@ Prefer a private, unsynced folder under your own `%LOCALAPPDATA%`, outside share
 
 Inspect the access control list (ACL) on the parent before saving, then on the store, snapshots and receipts. Use Properties → Security → Advanced or `icacls "<path>"` with the actual path. Check inherited permissions and group access. If others have unintended access, stop and choose a private location. Python's `0o700` argument alone cannot establish who can access existing files or folders.
 
-In v0.2.0, protect the entire store, including `<store>/.receipts/<project>/<task>` and the `<store>/<project>/<task>/.receipt-mode` marker. Keep the last confirmed generation independently so you can detect a rollback of both snapshots and receipts.
+In v0.2.0 and v0.3.0, protect the entire store, including `<store>/.receipts/<project>/<task>` and the `<store>/<project>/<task>/.receipt-mode` marker. Keep the last confirmed generation independently so you can detect a rollback of both snapshots and receipts.
 
 ## 中文说明
 
@@ -38,6 +44,10 @@ In v0.2.0, protect the entire store, including `<store>/.receipts/<project>/<tas
 3. 检查终端历史、日志和知识候选。项目级安装可能成为目标项目的版本控制内容。关键词筛查可能漏检，需要人工复核。
 4. 复制后核对随附 SHA-256 清单。摘要不能验证发布者身份。发现意外内容时暂停分发，保留原件并在隔离副本核查。
 
+**卡片和来源复核**　[恢复卡片](skills/agent-context-planner/references/resume-card.md)中的项目与任务标识、代号、摘要、判断和提示词可能透露工作信息。妥善保管卡片、来源绑定、依赖图和输出。另在卡片与状态目录之外独立留存代号、目标原文、复核值及使用的依赖复核值。旧笔记只供核对，每次读取先检查当前授权。
+
+可选 Python 接口使用可信的本地读取函数。勿执行卡片或笔记中指定的函数。宿主负责控制函数的读取、日志与传输。限定范围时，程序核对选中的事实和声明的依赖，仍需读取检查点元数据及历史。若多人共用状态目录，单条复核无法隔离用户访问。
+
 **历史副本**　[显式接纳](skills/agent-context-planner/references/handoff.md#接纳旧检查点与回滚)会复制所选任务的全部历史，包括早期笔记与操作记录。回滚后仍要保护两份目录，包括 `.adoption` 和 `.rolled-back`。预览中的 `token` 仅供核对操作，不授予权限。预览和命令日志也须保密。
 
 ## Windows 检查点存储
@@ -46,4 +56,4 @@ In v0.2.0, protect the entire store, including `<store>/.receipts/<project>/<tas
 
 保存前先查父目录，保存后再查状态目录、快照和回执的实际访问控制列表（ACL）。可用“属性 → 安全 → 高级”，或用 `icacls "<路径>"` 查看，替换成实际路径。检查继承权限和组权限，发现意外访问权限时暂停，换到私有位置。仅凭 Python 的 `0o700` 参数无法判断现有目录和文件对谁开放。
 
-v0.2.0 应保护整个状态目录，包括 `<store>/.receipts/<project>/<task>` 和标记文件 `<store>/<project>/<task>/.receipt-mode`。在目录之外独立保留最后确认的代号，才能发现快照和回执同时回退。
+v0.2.0 和 v0.3.0 均应保护整个状态目录，包括 `<store>/.receipts/<project>/<task>` 和标记文件 `<store>/<project>/<task>/.receipt-mode`。在目录之外独立保留最后确认的代号，才能发现快照和回执同时回退。

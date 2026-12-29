@@ -34,8 +34,8 @@ class ReceiptCase(StoreCase):
 
 class ReceiptTests(ReceiptCase):
     def confirmed(self):
-        self.save(0, effects={"op": {"status": "pending"}})
-        self.save(1, effects={"op": {"status": "confirmed", "receipt": "r7"}})
+        self.save(0, reason="before_effect", effects={"op": {"status": "pending"}})
+        self.save(1, reason="after_effect", effects={"op": {"status": "confirmed", "receipt": "r7"}})
 
     def test_renamed_suffixes_cannot_hide_latest_pair(self):
         self.confirmed()

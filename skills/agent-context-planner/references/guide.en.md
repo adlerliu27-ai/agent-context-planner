@@ -53,7 +53,7 @@ Save at verified milestones. When quota runs low, pause new work and prepare a h
 
 > demo-bill / total-01 · `goal` = `核对主项和手续费合计多少元` (check the total in CNY). Main charge 100 CNY from main.json v1. Recheck on return. No external actions. Next check the amount and unit in fee.json.
 
-**Version scope.** The recovery example uses v0.2.0. The published v0.1.0 scripts lack `--expected` and commit receipts. Keep their stores separate. Never use the older scripts to read or write the new state.
+**Version scope.** The example uses the v0.2.0 storage format. The published v0.1.0 scripts lack `--expected` and commit receipts. Keep their stores separate. Never use the older scripts to read or write the new state.
 
 **Session one.** Use a fresh `.local/demo` in a writable private copy for this synthetic exercise. For real work, choose a trusted, unsynced local store per user outside version control. Project and task IDs organize records and provide no authentication. On Windows, choose a private directory under `%LOCALAPPDATA%` outside OneDrive. Check the actual ACLs of the parent, store and files in Properties → Security → Advanced, including inherited group permissions.
 
@@ -71,13 +71,17 @@ Use `--base 0` for the first save. Read back the result and hand off the project
 
 ## Resume
 
+After context compaction, confirm the latest request and authority before looking up evidence. If you already hold a card, follow [card recovery](resume-card.md#english-quick-guide) with your independent generation and anchor. For a short read after a checkpoint, [reorient](reorient.md#english) can return one verified note. Neither mode observes or controls the host’s compaction threshold.
+
 **Session two.** Confirm access to the handoff, rebuild the current manifest from today's scope and use the same store. This example assumes unchanged permission.
 
 ```sh
 python3 -B scripts/continuity.py resume --store .local/demo --root assets/recovery --current assets/recovery/current.json --expected 1
 ```
 
-`--expected N` takes a positive integer from the independent record. A successful check of the new format returns `"status": "verified"`. For v0.1.0 snapshots, read-only `resume` requires a matching `--expected N` and returns `"status": "legacy_expected"`. v0.2.0 never appends to or automatically migrates that history. To continue saving, first [adopt the task in a new store](#adopt-a-legacy-task-or-roll-back).
+`--expected N` takes a positive integer from the independent record. A successful check of the new format returns `"status": "verified"`. For v0.1.0 snapshots, read-only `resume` requires a matching `--expected N` and returns `"status": "legacy_expected"`. v0.3.0 never appends to or automatically migrates that history. To continue saving, first [adopt the task in a new store](#adopt-a-legacy-task-or-roll-back).
+
+**Writing in v0.3.0.** Add one pending ID with `before_effect`, then record one verified outcome using `after_effect`. Preserve existing IDs, including pending ones. For a verified historical outcome with no earlier pending entry, obtain approval and use `after_effect` with `--backfill ID` on the checkpoint command. See the [card guide](resume-card.md) for constraints and recovery.
 
 Check the generation and **read `effects` first**. For an authorized external operation, save a unique ID with status `pending` before acting. Preserve every ID in later snapshots. Record a verified outcome with its `receipt` ID.
 
@@ -91,7 +95,9 @@ Compare `goal` character by character, including punctuation and whitespace. A d
 
 Review `reusable` facts. If the goal, path, revision or file contents changed, revisit `changed` items from the earliest affected step. Leave `blocked` sources alone and inspect `pending` gaps. A null `next_read` may reflect an unresolved operation or missing access. Check acceptance criteria separately. Treat `historical_hint` and old questions as context only.
 
-**Check dependencies yourself.** In v0.2.0, `reusable` verifies one source at a time. A change to an upstream configuration, data split or evaluation script does not automatically invalidate a separate results table. Even if its bytes match, pause use of the conclusion and check those dependencies first.
+When the host keeps independent source pins, it can opt into [local source review](resume-card.md#optional-source-review). A failed review blocks delivery of the old note.
+
+**Check dependencies yourself.** In ordinary CLI recovery, `reusable` verifies one source at a time. A change to an upstream configuration, data split or evaluation script does not automatically invalidate a separate results table. Even if its bytes match, pause use of the conclusion and check those dependencies first.
 
 Here `reusable.main` gives 100 CNY and `next_read` points to `fee`. Open the [fee record](../assets/recovery/fee.json) to verify 3 CNY, then compute **103 CNY**. Resume only produces the plan. If generations have gaps or the latest record is damaged, preserve the store and pause recovery.
 
@@ -105,7 +111,7 @@ Here `reusable.main` gives 100 CNY and `next_read` points to `fee`. Open the [fe
 
 ## Adopt a legacy task or roll back
 
-v0.2.0 can copy one v0.1.0 task, preserving all snapshots and generation numbers. Use `resume` alone for inspection. Adoption and rollback require an explicit request and permission to handle **the complete task history**. Pause all writers on both sides. Both commands leave the legacy store untouched.
+v0.3.0 can copy one v0.1.0 task, preserving all snapshots and generation numbers. Use `resume` alone for inspection. Adoption and rollback require an explicit request and permission to handle **the complete task history**. Pause all writers on both sides. Both commands leave the legacy store untouched.
 
 Replace the placeholders below. Keep the quotes around paths with spaces.
 
@@ -114,7 +120,7 @@ Replace the placeholders below. Keep the quotes around paths with spaces.
 - Rebuild the `CURRENT` manifest from current permissions. Check the exact goal and access to sources across every generation. If access is insufficient, stop. Never copy old permissions to make the check pass.
 - `N` is the independently confirmed generation. `ROOT` is the currently authorized evidence directory.
 
-First inspect the old task with v0.2.0. Expect `legacy_expected` at `N`. Review any unresolved changes or actions before continuing.
+First inspect the old task with v0.3.0. Expect `legacy_expected` at `N`. Review any unresolved changes or actions before continuing.
 
 ```sh
 python3 -B scripts/continuity.py resume --store "OLD" --root "ROOT" --current "CURRENT" --expected N

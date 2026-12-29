@@ -111,7 +111,10 @@ class HandoffTests(StoreCase):
         for reason in ["quota", "before_effect", "handoff", "milestone", "after_effect"]:
             with self.subTest(reason=reason), self.assertRaises(ValueError):
                 self.save(0, next=None, reason=reason)
-        self.save(0, reason="complete", next=None)
+        with self.assertRaisesRegex(journal.StateConflict, "unfinished"):
+            self.save(0, reason="complete", next=None, questions=["Missing evidence?"])
+        self.assertEqual(self.files(), {})
+        self.save(0, reason="complete", next=None, questions=[])
         plan = journal.resume(self.store, ASSETS, self.current, expected=1)
         self.assertEqual(plan["reason"], "complete")
         self.assertIsNone(plan["historical_hint"])

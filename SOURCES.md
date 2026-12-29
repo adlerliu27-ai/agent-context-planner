@@ -2,9 +2,15 @@
 
 [English home](README.md) · [中文首页](README.zh-CN.md) · [MIT](LICENSE)
 
-Reviewed 2026-12-26. The MIT license covers the original code, Skill, documentation, exercises, fixtures and tests in this distribution. Keep the copyright and permission notice with copies or substantial portions. See [OSI's MIT text](https://opensource.org/license/mit). Linked works retain their own terms. This project ships no external repository source files, course materials, published article text or third-party datasets.
+Original reference review on 2026-12-26. The MIT license covers the original code, Skill, documentation, exercises, fixtures and tests in this distribution. Keep the copyright and permission notice with copies or substantial portions. See [OSI's MIT text](https://opensource.org/license/mit). Linked works retain their own terms. This project ships no external repository source files, course materials, published article text or third-party datasets.
 
 本项目的原创程序、Skill、教程、练习、样例与测试统一采用 MIT。分发副本或实质部分时保留版权及许可声明。以下链接供学习和追溯，外部作品沿用各自条款。本项目独立编写，不代表课程、学校或外部项目的官方实现。
+
+## v0.3.0 examples · 新增示例
+
+The [telescope queue](labs/interrupted_actions/README.md) and [local dependency exercise](labs/source_review.py) are original simulations under the same MIT license. They use fictional records, temporary local stores and Python's standard library. The [reproduction guide](docs/REPRODUCE.md) distinguishes these examples from the historical model trial. The references below describe the earlier review. The new simulations do not require those external projects.
+
+[望远镜任务队列](labs/interrupted_actions/README.zh-CN.md)和[本地依赖实验](labs/source_review.py)均为本项目原创合成练习，沿用 MIT。两者只使用虚构记录、临时本地存储和 Python 标准库。两项练习的文件读取量与历史模型试用分别核算，详见[复现指南](docs/REPRODUCE.zh-CN.md)。下表沿用原有参考资料复核记录。
 
 ## Research and course materials · 研究与课程
 

@@ -1,5 +1,7 @@
 """Preview, copy or verify one project-scoped Skill using only the standard library."""
 import argparse
+import os
+import tempfile
 from pathlib import Path
 import sys
 
@@ -32,6 +34,10 @@ scripts/continuity.py
 scripts/evaluate.py
 scripts/install.py
 scripts/planner.py
+scripts/reorient.py
+references/reorient.md
+scripts/resume_card.py
+references/resume-card.md
 SKILL.md
 """.split()
 
@@ -55,6 +61,20 @@ def payload(directory):
     return files
 
 
+def exact_copy(directory, expected):
+    if payload(directory) != expected:
+        return False
+    # Inspect names in known directories only. Do not follow extra local entries.
+    children = {}
+    for rel in expected:
+        path = Path(rel)
+        while path.name:
+            children.setdefault(path.parent, set()).add(path.name)
+            path = path.parent
+    return all({item.name for item in child(directory, parent).iterdir()} == names
+               for parent, names in children.items())
+
+
 def run(project, apply, check):
     project = project.expanduser()
     if project.is_symlink() or project.is_junction() or not project.is_dir():
@@ -65,7 +85,7 @@ def run(project, apply, check):
     dest = child(project, ".agents/skills/agent-context-planner")
     expected = payload(SOURCE)
     if check:
-        if payload(dest) != expected:
+        if not exact_copy(dest, expected):
             raise ValueError("Files differ. 文件不一致，请先检查本地改动。")
         print("VERIFIED", len(expected), dest)
         return
@@ -77,11 +97,27 @@ def run(project, apply, check):
     dest.mkdir(parents=True, exist_ok=False)
     # Publish the entry point last. A partial copy has no discoverable SKILL.md.
     for rel, data in expected.items():
+        if rel == "SKILL.md":
+            continue
         out = child(dest, rel)
         out.parent.mkdir(exist_ok=True, parents=True)
         with out.open("xb") as stream:
             stream.write(data)
-    if payload(dest) != expected:
+            stream.flush()
+            os.fsync(stream.fileno())
+    # A crash must never expose a truncated entry point. Work on an existing
+    # local filesystem with hard links. Refuse replacement if another writer won.
+    entry = child(dest, "SKILL.md")
+    fd, pending = tempfile.mkstemp(prefix=".entry-", suffix=".tmp", dir=dest)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(expected["SKILL.md"])
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(pending, entry)
+    finally:
+        Path(pending).unlink(missing_ok=True)
+    if not exact_copy(dest, expected):
         raise ValueError("Installation incomplete. 请检查目标目录。")
     print("INSTALLED", len(expected), dest)
 

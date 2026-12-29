@@ -2,7 +2,7 @@
 
 [English](REPRODUCE.md) · [项目首页](../README.zh-CN.md) · [仅使用 Skill](../skills/agent-context-planner/references/install.zh-CN.md)
 
-使用完整项目包，保留 UTF-8 编码和 LF 换行，在含 `lab.py` 的目录运行。需要 Python 3.12 或更高版本。v0.2.0 完整项目在 macOS 的 Python 3.12.14 和 3.14.6 下验证。示例按 POSIX 终端编写。恢复实验需要可用的临时目录及同目录硬链接支持。无需联网、第三方 Python 包或模型账号。
+使用完整项目包，保留 UTF-8 编码和 LF 换行，在含 `lab.py` 的目录运行。需要 Python 3.12 或更高版本。v0.3.0 的本地复验环境为 macOS 上的 CPython 3.12.14 和 3.14.6。示例按 POSIX 终端编写。恢复实验需要可用的临时目录及同目录硬链接支持。无需联网、第三方 Python 包或模型账号。
 
 **Windows PowerShell** 下先用 `python --version` 确认 Python 3.12+，全文示例中的 `python3 -B` 换成 `python -X utf8 -B`。使用 Skill 恢复时，`--current` 的 JSON 中 `sources.*.path` 相对 `--root`，使用正斜杠 `/`，如 `records/main.json`。
 
@@ -10,7 +10,7 @@
 
 v0.1.0 只有 7 项离线检查，不能使用新版迁移命令。旧任务请先看[升级指南](UPGRADE.zh-CN.md)。Windows 上请把完整包解压到私有、未同步、路径较短的本地 NTFS 目录，确认系统临时目录也支持硬链接和目录联接。在含 `lab.py` 的目录运行 `python -X utf8 -B -S verify_windows.py`，脚本会分别检查 CP936 和 UTF-8 管道，核对八组结果，并试装到临时项目。
 
-本版共 183 项测试。Windows 必须通过检查点读写、迁移与安装三项原生目录联接测试。只有四项指定的符号链接测试允许因无法创建链接而跳过，请逐条查看 `SKIP`。其他系统跳过三项原生测试，并模拟回滚时重命名受阻的情形。写入失败后，先看[Windows 排查说明](UPGRADE.zh-CN.md)再处理。
+主测试集共 265 项。在支持符号链接的 macOS 上预期通过 262 项，跳过 3 项 Windows 原生测试。两种管道编码在 macOS 上通过也不能代替 Windows 实机验证。Windows 必须通过检查点读写、迁移与安装三项原生目录联接测试。只有五项指定的符号链接测试允许因无法创建链接而跳过，请逐条查看 `SKIP`。其他系统跳过三项原生测试，并模拟回滚时重命名受阻的情形。写入失败后，先看[Windows 排查说明](UPGRADE.zh-CN.md)再处理。
 
 ```sh
 python3 -B -S reproduce.py
@@ -30,6 +30,28 @@ python3 -B -S -m unittest discover -s tests
 | synthetic_per_pass | 1300、2160、1045 | 合成样例中各组每个合格任务的用量。 |
 | pilot_arithmetic | −10.71%、+0.34% | 历史小样本中模板和 Focus 相对默认组的总 Token 变化。 |
 | migration | 2 → 3，103 元 | [第 07 课](../learn/07-migration/README.md)区分单侧回执缺失、整代回退和续写后禁止降级。 |
+
+## 两项恢复练习
+
+在完整项目根目录单独执行以下命令。两项练习与原有八组检查分开运行。[中断练习](../labs/interrupted_actions/README.zh-CN.md)需要 Python 标准库中的 SQLite。
+
+```sh
+python3 -B -S labs/interrupted_actions/lab.py
+python3 -B -S labs/interrupted_actions/test_lab.py
+python3 -B -S labs/source_review.py
+```
+
+第一条命令输出四行 JSON，分别模拟提交前中断、提交后中断、结果无法核验和卡片输出丢失。缺少回复时先看可独立核对的证据。第二条运行 10 项独立测试，未计入主测试集。
+
+第三条运行[来源复核练习](../labs/source_review.py)，每个合成证据文件为 4,096 字节。两种模式均检查两遍。单条复核时，笔记依赖实验方法，方法又依赖标签。只有一个文件时只检查笔记。练习还验证了上游撤权后必须阻断旧笔记。
+
+| 证据文件 | 全量读取次数 | 单条复核读取次数 |
+| ---: | ---: | ---: |
+| 1 | 2 | 2 |
+| 10 | 20 | 6 |
+| 100 | 200 | 6 |
+
+表格只统计计算证据文件摘要的调用次数，不计检查点、回执等读取。主测试集也核对了 100 个文件的样例。单条复核的结果仅覆盖选中的事实。若无法确认依赖范围，请使用[完整来源复核](../skills/agent-context-planner/references/resume-card.md#可选来源复核)。不能用文件读取次数推算耗时、模型 Token 或订阅额度。
 
 ## 拆开查看
 

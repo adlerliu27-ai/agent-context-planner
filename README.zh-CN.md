@@ -1,17 +1,19 @@
 # Agent Context Planner
 
-[English](README.md) · [项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [从 v0.1.0 升级](docs/UPGRADE.zh-CN.md) · [八节实践课](#agent-context-by-example) · [MIT](LICENSE)
+[English](README.md) · [项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [升级与回滚](docs/UPGRADE.zh-CN.md) · [八节实践课](#agent-context-by-example) · [MIT](LICENSE)
 
-**上次会话停在第 3 代，今天只找到第 2 代。Agent 还应该继续吗？** 先停下来核对。Agent Context Planner 是一个 Codex Skill，帮你选择当前证据、保存进度、在新会话核对变化，避免把已经提交过的工作再做一遍。
+**长任务中断或上下文压缩后，从上次核实的进度继续。** 显式调用这个 Codex Skill，在本机保存检查点，核对证据变化，先查清哪些操作可能已经生效。上次确认到第 3 代、现在只剩第 2 代时，程序会暂停，避免照着旧笔记继续。
 
-**v0.2.0** · [直接打开 Skill](skills/agent-context-planner/SKILL.md) · [查看发行附件与校验清单](https://github.com/adlerliu27-ai/agent-context-planner/releases)
+[免安装试用恢复卡片](skills/agent-context-planner/references/install.zh-CN.md#试用恢复卡片) · [练习挑选审计证据](#先免安装试一次) · [体验提交后丢失回复](labs/interrupted_actions/README.zh-CN.md)
+
+**v0.3.0** · [直接打开 Skill](skills/agent-context-planner/SKILL.md) · [查看发行附件与校验清单](https://github.com/adlerliu27-ai/agent-context-planner/releases)
 
 | 你的目标 | 使用哪一份 | 第一步 |
 | --- | --- | --- |
-| 在自己的项目里用 Skill | `agent-context-planner-0.2.0.zip` | 进入 `agent-context-planner/`，先免安装试用。 |
-| 用代码学习 Agent 的工作原理 | `agent-context-by-example-0.2.0.zip` | 进入 `agent-context-by-example/`，运行 `python3 -B -S -m labs.migration`。内含同一份 Skill。 |
+| 在自己的项目里用 Skill | `agent-context-planner-v0.3.0.zip` | 进入 `agent-context-planner/`，先免安装试用。 |
+| 用代码学习 Agent 的工作原理 | `agent-context-by-example-v0.3.0.zip` | 进入 `agent-context-by-example/`，运行 `python3 -B -S -m labs.migration`。内含同一份 Skill。 |
 
-按附件名选择版本，核对同一发行版的 `SHA256SUMS.txt`。若只有 v0.1.0，请使用该版自带说明。新版不会自动迁移旧记录。
+选择其中一份，向可信来源核对同版本 `SHA256SUMS.txt` 中的文件名和摘要。两份压缩包中的 Skill 均为相同的 31 个文件。**v0.2.0 的检查点无需转换。** v0.1.0 历史请先按[旧任务指南](docs/UPGRADE.zh-CN.md#只读核对旧任务)只读核验。
 
 ## 先免安装试一次
 
@@ -45,20 +47,23 @@ python3 -B scripts/planner.py focus assets/audit.json
 
 ```text
 $agent-context-planner Checkpoint
-把已核实的进度保存到【私有目录】，记录尚未确认结果的操作。
-回读后给我项目 ID、任务 ID、目录、代号、goal 原文（含标点）和下一步。
+把已核实的进度和新恢复卡片保存到【私有目录】，记录尚未确认结果的操作。
+回读后给我项目 ID、任务 ID、目录、读取清单、卡片路径、代号、复核值、goal 原文（含标点）和下一步。
 ```
 
 ```text
 $agent-context-planner Resume
 从【私有目录】恢复【项目 ID / 任务 ID】，我最后确认的是第【N】代。
-先核对代号和本轮权限，代号不一致就暂停。把本轮目标与交接中的 goal 原文逐字核对。
+读取【清单】和【卡片】，我独立留存的复核值是【完整值】。
+先只读核对代号、复核值和本轮权限，不一致就暂停。把本轮目标与交接中的 goal 原文逐字核对。
 列出变化的证据和待核操作，避免重复提交。
 ```
 
-在里程碑主动保存。Skill 无法监测额度，也无法恢复从未保存的工作。**请在状态目录外保留最后确认的代号**，用于 `resume --expected N` 和后续保存。快照与回执一起退回旧版时，两者仍可能相符。
+在里程碑主动保存。Skill 无法监测额度，也无法恢复从未保存的工作。**在状态目录和卡片之外，独立保留代号、目标原文与复核值。** 整个目录一起退回旧版时，仅靠其中的卡片无法识别。保存后丢失输出先核对实际状态。已确认的代号可以补发卡片，待核操作仍须另查回执。
 
-**科研与评测**　即使指标表仍显示 `reusable`，测试集或评测脚本发生变化后也要复查指标。v0.2.0 逐文件核对，跨文件依赖由你确认。[恢复指南](skills/agent-context-planner/references/handoff.md) · [隐私与存储](PRIVACY.md)
+**压缩后恢复**　重新确认最新请求及权限。用[恢复卡片](skills/agent-context-planner/references/resume-card.md)和独立记录进行核验，或对已知来源做[轻量查询](skills/agent-context-planner/references/reorient.md)。脚本不改变宿主上下文窗口，也不会自动保存。
+
+**科研与评测**　即使指标表仍显示 `reusable`，测试集或评测脚本发生变化后也要复查指标。可信宿主可接入[可选的 Python 来源复核](skills/agent-context-planner/references/resume-card.md#可选来源复核)。只有独立核准某一条笔记的依赖范围后，才使用限定范围的检查。[恢复指南](skills/agent-context-planner/references/handoff.md) · [隐私与存储](PRIVACY.md)
 
 ## 十分钟试例题
 
@@ -92,6 +97,10 @@ python3 -B lab.py run --strategy truncate --position end --trace
 在完整项目根目录运行 `python3 -B -S -m labs.migration`。合成账单从第 2 代续写到第 3 代，合计 103 元。只移走回执时出现 `receipt_missing`。再移走对应快照，独立代号会触发 `generation_mismatch`。练习只操作临时副本。
 
 > **规划于 2026 年 12 月，仅供现阶段学习与实践。** 随着模型和运行环境演进，未来某些任务可能不再需要手动管理上下文。升级后先复测默认行为，移除无助于当前任务的步骤。
+
+### 加练 · 一次任务，两种结果
+
+在完整项目根目录运行 `python3 -B -S labs/interrupted_actions/lab.py`。望远镜图像可能已进入复核队列，但工作进程还没回复就退出了。对比提交前后退出会留下哪些证据。[四种场景](labs/interrupted_actions/README.zh-CN.md)也涵盖证据丢失和恢复卡片丢失。
 
 ## 复现实验
 

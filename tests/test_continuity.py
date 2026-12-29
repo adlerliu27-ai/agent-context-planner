@@ -125,18 +125,32 @@ class ContinuityTests(unittest.TestCase):
             self.save()
 
     def test_pending_or_confirmed_actions_never_become_replay_orders(self):
-        pending = dict(self.data, effects={"send-1": {"status": "pending"}})
+        pending = dict(self.data, reason="before_effect", effects={"send-1": {"status": "pending"}})
         self.save(pending)
         report = self.resume()
         self.assertEqual(report["effects"]["send-1"], "verify_only")
         self.assertIsNone(report["next_read"])
         with self.assertRaises(ValueError):
             self.save(base=1)
-        final = dict(self.data, effects={"send-1": {"status": "confirmed", "receipt": "receipt-7"}})
+        final = dict(self.data, reason="after_effect",
+                     effects={"send-1": {"status": "confirmed", "receipt": "receipt-7"}})
         self.save(final, 1)
         self.assertEqual(self.resume()["effects"]["send-1"], "skip")
         with self.assertRaises(ValueError):
             self.save(pending, 2)
+
+    def test_checkpoints_reject_unlabelled_action_transitions(self):
+        pending = dict(self.data, effects={"job": {"status": "pending"}})
+        confirmed = dict(self.data, effects={"job": {"status": "confirmed", "receipt": "r1"}})
+        with self.assertRaisesRegex(session.StateConflict, "record_before_effect"):
+            self.save(pending)
+        with self.assertRaisesRegex(session.StateConflict, "backfill_required"):
+            self.save(dict(confirmed, reason="after_effect"))
+        self.assertFalse(self.store.exists())
+        self.save(dict(pending, reason="before_effect"))
+        with self.assertRaisesRegex(session.StateConflict, "record_after_effect"):
+            self.save(confirmed, 1)
+        self.assertEqual(self.resume()["effects"], {"job": "verify_only"})
 
     def test_resuming_another_task_never_reads_this_head(self):
         self.save()
@@ -158,7 +172,7 @@ class ContinuityTests(unittest.TestCase):
                 self.save(dict(self.data, read=["main"]), current=dict(self.current, read=[]))
 
     def test_no_effect_verified_needs_a_new_authorization(self):
-        self.save(dict(self.data, effects={"act": {"status": "pending"}}))
+        self.save(dict(self.data, reason="before_effect", effects={"act": {"status": "pending"}}))
         (self.root / "main").unlink()
         self.save(dict(self.data, reason="after_effect", facts={},
                        effects={"act": {"status": "not_executed", "receipt": "ref-03"}}), 1)

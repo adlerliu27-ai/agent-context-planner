@@ -1,5 +1,21 @@
 # Version history · 版本记录
 
+## v0.3.0
+
+[Upgrade](docs/UPGRADE.md) · [升级](docs/UPGRADE.zh-CN.md) · [Reproduce](docs/REPRODUCE.md) · [复现](docs/REPRODUCE.zh-CN.md)
+
+- Ask explicitly for the Skill. Save a local recovery card at a milestone. Check its generation, exact goal and independent anchor after an interruption. A verified generation can supply a missing card without another save.
+- Request a compact view of one fact. A trusted caller can opt into upstream checks using `resume_checked`, or use `resume_scoped` for one fact when its complete dependency graph has been independently recorded.
+- Resolve uncertain actions individually. Only backfill an already verified historical receipt when explicitly authorized. The scripts never repeat an external action.
+- Keep existing v0.2.0 stores in place. The project installer stages the entry point, creates it exclusively using a hard link and checks for unexpected files. Read the [changeover guide](docs/UPGRADE.md) before switching.
+- Try the [interrupted job](labs/interrupted_actions/README.md) and [source review](labs/source_review.py) with synthetic data.
+
+- 显式调用 Skill，在里程碑保存本地恢复卡片。中断后核对代号、目标原文和独立留存的复核值。已确认的代号缺卡时可以同代补卡。
+- 可精简返回一条事实。可信宿主可选用 `resume_checked` 核对上游来源。在完整依赖关系已独立留存的前提下，可用 `resume_scoped` 复核单条事实。
+- 逐项核对不确定的操作。只有明确获准且已独立查证历史结果后，才补录遗漏的回执。脚本不会重发外部操作。
+- v0.2.0 状态沿用原目录。项目安装器先暂存入口，再以硬链接独占创建，并校验多余条目。切换前先读[升级指南](docs/UPGRADE.zh-CN.md)。
+- 用合成数据练习[中断恢复](labs/interrupted_actions/README.zh-CN.md)和[来源复核](labs/source_review.py)。
+
 ## v0.2.0
 
 [Upgrade from v0.1.0](docs/UPGRADE.md) · [升级与回滚](docs/UPGRADE.zh-CN.md) · [Migration lab](learn/07-migration/README.en.md) · [迁移实验](learn/07-migration/README.md)
