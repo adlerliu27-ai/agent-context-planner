@@ -1,19 +1,21 @@
 # Agent Context Planner
 
-[English](README.md) · [项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [升级与回滚](docs/UPGRADE.zh-CN.md) · [八节实践课](#agent-context-by-example) · [MIT](LICENSE)
+[English](README.md) · [项目级安装](skills/agent-context-planner/references/install.zh-CN.md) · [升级与回滚](docs/UPGRADE.zh-CN.md) · [九节实践课](#agent-context-by-example) · [MIT](LICENSE)
 
 **长任务中断或上下文压缩后，从上次核实的进度继续。** 显式调用这个 Codex Skill，在本机保存检查点，核对证据变化，先查清哪些操作可能已经生效。上次确认到第 3 代、现在只剩第 2 代时，程序会暂停，避免照着旧笔记继续。
 
 [免安装试用恢复卡片](skills/agent-context-planner/references/install.zh-CN.md#试用恢复卡片) · [练习挑选审计证据](#先免安装试一次) · [体验提交后丢失回复](labs/interrupted_actions/README.zh-CN.md)
 
-**v0.3.0** · [直接打开 Skill](skills/agent-context-planner/SKILL.md) · [查看发行附件与校验清单](https://github.com/adlerliu27-ai/agent-context-planner/releases)
+**[下载 v0.4.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.4.0)** · [核对 Codex、DeepSeek Harness 与 Antigravity 的副本](skills/agent-context-planner/references/install.zh-CN.md#只读核对不同宿主的副本) · [打开 Skill](skills/agent-context-planner/SKILL.md) · [接续与缺卡处理](skills/agent-context-planner/references/handoff-m3.md) · [大型工作区](skills/agent-context-planner/references/workspace.md)
+
+**先试一个问题。** 一份原始材料被撤回，哪些结论还能继续用？在完整项目根目录运行 `python3 -B -S -m labs.workspace`。观察受影响的结论停止复用，再检查独立分支。只想用 Skill 时，选择下面的独立包，先做[免安装卡片实验](skills/agent-context-planner/references/install.zh-CN.md#试用恢复卡片)。
 
 | 你的目标 | 使用哪一份 | 第一步 |
 | --- | --- | --- |
-| 在自己的项目里用 Skill | `agent-context-planner-v0.3.0.zip` | 进入 `agent-context-planner/`，先免安装试用。 |
-| 用代码学习 Agent 的工作原理 | `agent-context-by-example-v0.3.0.zip` | 进入 `agent-context-by-example/`，运行 `python3 -B -S -m labs.migration`。内含同一份 Skill。 |
+| 在自己的项目里用 Skill | [`agent-context-planner-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-planner-v0.4.0.zip) | 进入 `agent-context-planner/`，先免安装试用。 |
+| 用代码学习 Agent 的工作原理 | [`agent-context-by-example-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-by-example-v0.4.0.zip) | 进入 `agent-context-by-example/`，运行 `python3 -B -S -m labs.migration`。内含同一份 Skill。 |
 
-选择其中一份，向可信来源核对同版本 `SHA256SUMS.txt` 中的文件名和摘要。两份压缩包中的 Skill 均为相同的 31 个文件。**v0.2.0 的检查点无需转换。** v0.1.0 历史请先按[旧任务指南](docs/UPGRADE.zh-CN.md#只读核对旧任务)只读核验。
+选择其中一份，向可信来源核对同版本 `SHA256SUMS.txt` 中的文件名和摘要。两份压缩包中的 Skill 均为相同的 41 个文件。**v0.3.0 和 v0.2.0 的检查点无需转换。** v0.1.0 历史请先按[旧任务指南](docs/UPGRADE.zh-CN.md#只读核对旧任务)只读核验。
 
 ## 先免安装试一次
 
@@ -40,6 +42,8 @@ python3 -B scripts/planner.py focus assets/audit.json
 [用同一道题验证选择](#十分钟试例题) · [体验两次会话间的恢复](skills/agent-context-planner/references/handoff.md) · [查看 Skill 五种用法](skills/agent-context-planner/SKILL.md)
 
 ## 在自己的项目中使用
+
+**同一台电脑上使用多个 Agent 时**，先[只读核对各宿主实际加载的副本](skills/agent-context-planner/references/install.zh-CN.md#只读核对不同宿主的副本)。即使摘要相同，也应保留其他宿主的副本。更换测试执行者时，每个状态库的指定写入者保持不变。
 
 按[项目级安装指南](skills/agent-context-planner/references/install.zh-CN.md)预览、安装并核验副本。随后把下面两段话分别发给 Codex。请替换括号里的信息，选用不参与云同步和版本控制的私有本地目录。
 
@@ -83,7 +87,7 @@ python3 -B lab.py run --strategy truncate --position end --trace
 
 ## Agent Context by Example
 
-配套课程从刚才的决策讲起。你可以跟着 Skill 的动作选课，也可以从第 00 课依次完成八节实验。
+配套课程从刚才的决策讲起。你可以跟着 Skill 的动作选课，也可以从第 00 课依次完成九节实验。
 
 | Skill 动作 | 亲手验证 | 对应课程 |
 | --- | --- | --- |
@@ -93,6 +97,7 @@ python3 -B lab.py run --strategy truncate --position end --trace
 | Resume | 核对变更和已完成的操作，避免交接后重复提交。 | [04 中断恢复](learn/04-recovery/README.md) · [05 交接与协作](learn/05-handoff/README.md) |
 | Evaluate | 把失败的任务也算进去，短提示还省吗？ | [06 评测与取舍](learn/06-evaluation/README.md) |
 | 升级与恢复 | 只丢回执和整代消失有什么不同？第 3 代还能回滚吗？ | [07 迁移与回滚](learn/07-migration/README.md) |
+| 证据复核 | 上游变动后，能否保留独立结论？旧历史读了多少次？ | [08 大型工作区与恢复成本](learn/08-workspace/README.md) |
 
 在完整项目根目录运行 `python3 -B -S -m labs.migration`。合成账单从第 2 代续写到第 3 代，合计 103 元。只移走回执时出现 `receipt_missing`。再移走对应快照，独立代号会触发 `generation_mismatch`。练习只操作临时副本。
 

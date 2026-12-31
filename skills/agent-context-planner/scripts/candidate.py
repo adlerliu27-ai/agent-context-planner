@@ -5,6 +5,9 @@ from pathlib import Path
 import re
 import sys
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 
 FLAGS = {"reusable", "sensitive", "conflict"}
 TEXT = {"scope", "lesson", "condition", "locator", "revision"}

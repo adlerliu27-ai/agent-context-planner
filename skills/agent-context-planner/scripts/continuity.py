@@ -9,6 +9,9 @@ import re
 import sys
 import tempfile
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 CURRENT = {"project", "task", "goal", "read", "sources"}
 EXTRA = {"facts", "effects", "questions", "next", "reason"}
 REASONS = ("milestone", "quota", "handoff", "before_effect", "after_effect", "complete")

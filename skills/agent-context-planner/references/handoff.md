@@ -25,7 +25,7 @@ python3 -B scripts/continuity.py checkpoint --store .local/demo --root assets/re
 python3 -B scripts/continuity.py resume --store .local/demo --root assets/recovery --current assets/recovery/current.json --expected 1
 ```
 
-`--expected N` 填写独立记录中的正整数。新格式通过核对时返回 `"status": "verified"`。核对 v0.1.0 快照时，`resume` 需要匹配的 `--expected N`，只读返回 `"status": "legacy_expected"`。v0.3.0 不会直接续写或自动迁移旧记录。需要继续保存时，先[接纳到新目录](#接纳旧检查点与回滚)。
+`--expected N` 填写独立记录中的正整数。新格式通过核对时返回 `"status": "verified"`。核对 v0.1.0 快照时，`resume` 需要匹配的 `--expected N`，只读返回 `"status": "legacy_expected"`。v0.3.0 和 v0.4.0 均不会直接续写或自动迁移旧记录。需要继续保存时，先[接纳到新目录](#接纳旧检查点与回滚)。
 
 **先检查 `effects`，再判断能否继续。** 如果有 `verify_only`，`next_read` 会暂时为 `null`，此时 `changed` 和 `pending` 里仍可能有待核资料。若本轮没有查回执的权限，保留挂起状态，不重发。没有下一项读取建议也可能是权限不足或证据已齐，务必分别检查 `blocked`、未决问题和验收条件。命令退出 0 仅说明成功生成了恢复计划。
 
@@ -45,7 +45,7 @@ python3 -B scripts/continuity.py resume --store .local/demo --root assets/recove
 
 ## 接纳旧检查点与回滚
 
-v0.3.0 可将一个 v0.1.0 任务的全部快照和原代号复制到新目录。只想查阅时用上面的 `resume`，无需迁移。以下步骤要求有权处理该任务的**全部历史**，且用户明确要求迁移或回滚。先暂停两边所有写入。旧目录始终只读。
+当前版本可将一个 v0.1.0 任务的全部快照和原代号复制到新目录。只想查阅时用上面的 `resume`，无需迁移。以下步骤要求有权处理该任务的**全部历史**，且用户明确要求迁移或回滚。先暂停两边所有写入。旧目录始终只读。
 
 **准备**　替换下列占位符。路径含空格时保留引号。
 
@@ -54,7 +54,7 @@ v0.3.0 可将一个 v0.1.0 任务的全部快照和原代号复制到新目录�
 - `CURRENT` 是依据本轮权限重建的清单。逐字核对目标，确认有权读取每一代涉及的来源。权限不足时停止，不要照抄旧授权。
 - `N` 是独立记录的最后确认代号，`ROOT` 是本轮获准的证据根目录。
 
-先用 v0.3.0 只读核对旧任务，预期为第 `N` 代的 `legacy_expected`。遇到变化或待核操作，先核实再继续。
+先用当前版本只读核对旧任务，预期为第 `N` 代的 `legacy_expected`。遇到变化或待核操作，先核实再继续。
 
 ```sh
 python3 -B scripts/continuity.py resume --store "OLD" --root "ROOT" --current "CURRENT" --expected N
@@ -104,7 +104,7 @@ python3 -B scripts/continuity.py rollback --legacy "OLD" --store "NEW" --current
 - **路径** `sources` 用稳定 ID 对应文件，如 `main.json`，路径相对获准的 `--root`，不展开通配符。ID 和路径保留原有大小写。避开 Windows 设备名（`CON`、`NUL`、`AUX`、`PRN`、`COM1`–`COM9`、`LPT1`–`LPT9`），带扩展名如 `NUL.txt` 也要避开。路径各段不能以点或空格结尾。证据和状态路径都不用符号链接或目录联接（junction）。
 - **证据** 记录实际版本 `revision`。每个 ID 只写一条可独立核验的事实及核验时文件原始字节的 SHA-256。跨来源的合计恢复后重算。摘要可检出内容变化，无法证明笔记正确。目标、路径、版本或内容变化时复核 `changed`，跳过 `blocked`，按当前权限检查 `pending`。
 - **保存** `--input` 只含示例中的五个字段，禁止夹带授权。原因可用 `milestone`、`quota`、`handoff`、`before_effect`、`after_effect`、`complete`。保留 `next` 键。仅 `complete` 且无下一步时可写 `"next": null`，其余情况填写非空单行文本。首次用 `--base 0`，以后用 `--base N` 指定刚读取的代号，用 `--expected N` 指定独立确认的代号，两者都需与当前代号一致。同一代并发提交只能有一个成功。其他人先保存时，独立核实新代号后再恢复、合并。若代号断档或最新快照损坏，保留现场，暂停恢复。
-- **v0.3.0 写入规则** 每次仅允许一个操作变更。新增一个 pending 用 before_effect，已有 pending 的一项结果用 after_effect。旧代有多个待核操作时，保留完整列表，逐次核实一项。全部解决前不得新增操作。历史上没有 pending 的结果只在已获准且核对真实回执后补录，使用 after_effect，并在 checkpoint 命令上加 `--backfill ID` 指定这一项。不得在 packet 中嵌入此选项。见[卡片规则](resume-card.md)。
+- **v0.3.0 兼容格式的写入规则** 每次仅允许一个操作变更。新增一个 pending 用 before_effect，已有 pending 的一项结果用 after_effect。旧代有多个待核操作时，保留完整列表，逐次核实一项。全部解决前不得新增操作。历史上没有 pending 的结果只在已获准且核对真实回执后补录，使用 after_effect，并在 checkpoint 命令上加 `--backfill ID` 指定这一项。不得在 packet 中嵌入此选项。见[卡片规则](resume-card.md)。
 - **外部操作** 先确认本轮授权。操作前按唯一操作 ID 保存 `{"status":"pending"}`。恢复见 `verify_only` 时只核查结果，未知就保持挂起。已完成记 `{"status":"confirmed","receipt":"r7"}`，恢复见 `skip` 时跳过。确证未执行记 `{"status":"not_executed","receipt":"r8"}`，重新取得授权后才可用新 ID 尝试。不要自动重放。每代保留全部操作记录，证据已变时先剔除失效事实，再保存回执。
 
 ## 无法运行脚本时

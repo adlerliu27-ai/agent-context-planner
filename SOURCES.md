@@ -6,6 +6,16 @@ Original reference review on 2026-12-26. The MIT license covers the original cod
 
 本项目的原创程序、Skill、教程、练习、样例与测试统一采用 MIT。分发副本或实质部分时保留版权及许可声明。以下链接供学习和追溯，外部作品沿用各自条款。本项目独立编写，不代表课程、学校或外部项目的官方实现。
 
+## v0.4.0 · Workspace and recovery
+
+For the Windows cross-check, see [Python file time fields](https://docs.python.org/3.14/library/os.html#os.stat_result.st_ctime_ns), [CPython 3.14.7 path queries](https://github.com/python/cpython/blob/v3.14.7/Modules/posixmodule.c#L2146-L2155) and [open handle queries](https://github.com/python/cpython/blob/v3.14.7/Python/fileutils.c#L1028-L1043). 路径查询和句柄查询可能对 `ctime` 采用不同语义。两者各自的前后值均需稳定。
+
+The history check follows Python's [Windows metadata guidance for DirEntry.stat](https://docs.python.org/3.14/library/os.html#os.DirEntry.stat). 在 Windows 上，检查历史文件的链接数时直接调用 `os.stat`。目录枚举的缓存值可能为零。
+
+The [commute survey](learn/08-workspace/README.en.md), handoff checks and history benchmark use original synthetic inputs. The scripts use Python's standard library. The [distribution manifest](distribution.json) lists the files to audit. Earlier repository pins below remain historical references. No implementation or data from those repositories is bundled.
+
+[出行调查](learn/08-workspace/README.md)、接续测试和历史测量均使用原创合成输入，只依赖 Python 标准库。[分发清单](distribution.json)列出待核对文件。下表的固定提交保留为历史引用，未引入这些外部项目的代码或数据。
+
 ## v0.3.0 examples · 新增示例
 
 The [telescope queue](labs/interrupted_actions/README.md) and [local dependency exercise](labs/source_review.py) are original simulations under the same MIT license. They use fictional records, temporary local stores and Python's standard library. The [reproduction guide](docs/REPRODUCE.md) distinguishes these examples from the historical model trial. The references below describe the earlier review. The new simulations do not require those external projects.

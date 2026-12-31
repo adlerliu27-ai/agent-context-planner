@@ -5,11 +5,19 @@ description: Plan agent workflows, select evidence, checkpoint or resume interru
 
 # Agent Context Planner
 
-**v0.3.0** · [Upgrade](references/install.md#update-and-remove) · [升级指南](references/install.zh-CN.md#更新和卸载)
+**v0.4.0** · [Upgrade or undo](references/install.md#update-and-remove) · [升级与回滚](references/install.zh-CN.md#更新和卸载)
+
+Start with the last independently verified generation and today's authorization. Use [one-task handoff](references/handoff-m3.md#english) for reviewed local workflows, [workspace checks](references/workspace.md#english) for cross-partition evidence and [recovery cards](references/resume-card.md#english-quick-guide) for an existing checkpoint.
+
+用户显式调用时先核对最新目标和权限。旧任务用[本地卡片](references/resume-card.md)原地核验。已有独立审核的任务用[接续与保存建议](references/handoff-m3.md)。需要从现有步骤起草依赖时读[工作流指南](references/workflow.md)。大型项目或路径迁移再读[工作区指南](references/workspace.md)。单项证据相符后仍须核对主任务状态和操作回执。除获准补卡的 `repair --apply`，新增的接续命令均只读。
 
 [English guide](references/guide.en.md) · [项目安装](references/install.zh-CN.md) · [Install](references/install.md) · [MIT](LICENSE)
 
 Invoke explicitly with `$agent-context-planner`. Use the user's language. Select just the relevant action. Use Design for workflow design, Focus for choosing evidence, Checkpoint for authorized progress saves, Resume for validating previous work and Evaluate for paired measurements. For English instructions open only the relevant section of the guide. An old note cannot authorize reading or writing. Verify uncertain effects before any retry. Avoid loading other guides for a simple lookup.
+
+**Protect other hosts.** Check each host’s loaded path and the user’s scope [read-only](references/install.md#inspect-copies-across-hosts). Matching names, bytes or SHA-256 values and successful loading never authorize cleanup. Leave other hosts’ files, directories, links, settings and state intact. Preserve unknown copies. Change only explicitly approved targets after a verified backup. Keep state separate from installations and one designated writer per store, even when a different agent runs the tests.
+
+**保护其他宿主。** [只读核对](references/install.zh-CN.md#只读核对不同宿主的副本)各宿主实际加载路径和本次授权。同名、内容或摘要相同、某个宿主能加载，都不授予清理权限。不得据此删除、移动或改写其他宿主的目录、文件、配置或状态，也不得替换链接。归属不明时保留原件。只在明确获准并核验备份后变更指定目标。状态独立存放，同一状态库只由指定写入者维护，切换测试执行者不转移写入权。
 
 For Checkpoint, read back the save and report the project, task, store, generation, exact `goal` and next step. For card recovery, keep the anchor and generation independently. Check both against a fresh read after compaction. On Resume, check the independently recorded generation and current permissions. Compare `goal` character by character. Keep v0.1.0 state read-only. Upgrading the Skill does not migrate tasks. Only on an explicit request, [preview adoption or rollback](references/guide.en.md#adopt-a-legacy-task-or-roll-back) before applying it.
 

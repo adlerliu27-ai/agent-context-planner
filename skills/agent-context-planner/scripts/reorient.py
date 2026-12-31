@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import sys
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import continuity as journal
 

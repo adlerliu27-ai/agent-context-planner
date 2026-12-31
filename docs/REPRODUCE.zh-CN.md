@@ -2,15 +2,17 @@
 
 [English](REPRODUCE.md) · [项目首页](../README.zh-CN.md) · [仅使用 Skill](../skills/agent-context-planner/references/install.zh-CN.md)
 
-使用完整项目包，保留 UTF-8 编码和 LF 换行，在含 `lab.py` 的目录运行。需要 Python 3.12 或更高版本。v0.3.0 的本地复验环境为 macOS 上的 CPython 3.12.14 和 3.14.6。示例按 POSIX 终端编写。恢复实验需要可用的临时目录及同目录硬链接支持。无需联网、第三方 Python 包或模型账号。
+使用完整项目包，保留 UTF-8 编码和 LF 换行，在含 `lab.py` 的目录运行。需要 Python 3.12 或更高版本。v0.4.0 的本地复验环境为 macOS 上的 CPython 3.12.14 和 3.14.6。示例按 POSIX 终端编写。恢复实验需要可用的临时目录及同目录硬链接支持。无需联网、第三方 Python 包或模型账号。
 
 **Windows PowerShell** 下先用 `python --version` 确认 Python 3.12+，全文示例中的 `python3 -B` 换成 `python -X utf8 -B`。使用 Skill 恢复时，`--current` 的 JSON 中 `sources.*.path` 相对 `--root`，使用正斜杠 `/`，如 `records/main.json`。
+
+**Windows 实机记录**　最后一版候选包在 Windows 11、CPython 3.14.7 和 NTFS 下，每种编码各通过 309 项。因普通账户无法创建符号链接，两次均跳过相同的 5 项。3 项原生目录联接测试全部通过。正式版的 Skill 脚本和测试文件与该次实测版本逐字节一致。请按[发行核对指南](VERIFY-RELEASE.md)单独验证正式 ZIP。
 
 ## 一次复核
 
 v0.1.0 只有 7 项离线检查，不能使用新版迁移命令。旧任务请先看[升级指南](UPGRADE.zh-CN.md)。Windows 上请把完整包解压到私有、未同步、路径较短的本地 NTFS 目录，确认系统临时目录也支持硬链接和目录联接。在含 `lab.py` 的目录运行 `python -X utf8 -B -S verify_windows.py`，脚本会分别检查 CP936 和 UTF-8 管道，核对八组结果，并试装到临时项目。
 
-主测试集共 265 项。在支持符号链接的 macOS 上预期通过 262 项，跳过 3 项 Windows 原生测试。两种管道编码在 macOS 上通过也不能代替 Windows 实机验证。Windows 必须通过检查点读写、迁移与安装三项原生目录联接测试。只有五项指定的符号链接测试允许因无法创建链接而跳过，请逐条查看 `SKIP`。其他系统跳过三项原生测试，并模拟回滚时重命名受阻的情形。写入失败后，先看[Windows 排查说明](UPGRADE.zh-CN.md)再处理。
+主测试集共 314 项。在支持符号链接的 macOS 上预期通过 311 项，跳过 3 项 Windows 原生测试。两种管道编码在 macOS 上通过也不能代替 Windows 实机验证。Windows 必须通过检查点读写、迁移与安装三项原生目录联接测试。只有五项指定的符号链接测试允许因无法创建链接而跳过，请逐条查看 `SKIP`。其他系统跳过三项原生测试，并模拟回滚时重命名受阻的情形。写入失败后，先看[Windows 排查说明](UPGRADE.zh-CN.md)再处理。
 
 ```sh
 python3 -B -S reproduce.py
@@ -83,3 +85,14 @@ python3 -B lab.py run --strategy truncate --position end --trace
 若另行开展真实试验，应先确认授权与预算。固定任务、资料、评分、宿主、模型和上限，每次新开上下文，轮换顺序并按题重复多次。保留失败消耗，最后按[配对评测指南](../skills/agent-context-planner/references/evaluation.md)核算。不从 Token 差额直接推算账户余额或费用。
 
 若找不到 `labs`，检查当前目录。若字节计数不符，核对素材版本及换行。若硬链接不可用，换到可信、支持硬链接的本地存储。中文显示异常时检查终端 UTF-8 配置。分享前请阅读[隐私检查说明](../PRIVACY.md)。
+
+## 分区与长历史
+
+在完整项目根目录运行以下两个独立实验。它们另行计数，不改变 `reproduce.py` 的八项结果。见[第 08 课](../learn/08-workspace/README.md)和[发行包复现](PACKAGING.md)。
+
+```sh
+python3 -B -S -m labs.workspace --json
+python3 -B -S -m labs.history --sizes 10 100 1000 --json
+```
+
+工作区实验含 241 项、3 区、13 个场景。整区合计核验原件 482 次，核对报告 8 次，独立术语索引 4 次。对照更正、收权和撤回后的判断。历史实验在本机 macOS 的 10、100、1,000 代分别读取 61,391、428,270、4,100,309 个逻辑字节。分别报告快照、回执、标记、控制与证据。每档预热后记录三个新进程及其中位数。不同平台可能增加整链检查，耗时随设备变化。这里没有测量模型 Token、账户额度或真实磁盘流量。

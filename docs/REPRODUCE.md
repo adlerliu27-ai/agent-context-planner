@@ -2,15 +2,17 @@
 
 [中文](REPRODUCE.zh-CN.md) · [Home](../README.md) · [Skill only](../skills/agent-context-planner/references/install.md)
 
-Use the complete extracted project, with its original UTF-8 files and LF line endings. Open the directory containing `lab.py`. This guide targets a POSIX shell with Python 3.12 or later. The v0.3.0 local test matrix uses CPython 3.12.14 and 3.14.6 on macOS. An environment with temporary storage and hard-link support is required for the recovery experiments. No third-party Python packages or network access are needed.
+Use the complete extracted project, with its original UTF-8 files and LF line endings. Open the directory containing `lab.py`. This guide targets a POSIX shell with Python 3.12 or later. The v0.4.0 local test matrix uses CPython 3.12.14 and 3.14.6 on macOS. An environment with temporary storage and hard-link support is required for the recovery experiments. No third-party Python packages or network access are needed.
 
 **Windows PowerShell** · Verify Python 3.12+ with `python --version` and replace `python3 -B` with `python -X utf8 -B` throughout. For Skill recovery, write `sources.*.path` in the `--current` JSON relative to `--root` with forward slashes, for example `records/main.json`.
+
+**Windows evidence.** On Windows 11 with CPython 3.14.7 and NTFS, the last release candidate passed 309 tests per encoding. The same five tests skipped because the account could not create symlinks. All three native junction tests passed. The released Skill scripts and test files match that run byte for byte. Verify the final ZIP files separately using the [release checks](VERIFY-RELEASE.md).
 
 ## Run the offline checks
 
 v0.1.0 has seven offline checks and lacks the migration commands. See the [upgrade guide](UPGRADE.md) before opening an old task. On Windows, extract the full project to a short, private, unsynced NTFS path. Check that the system temporary directory also supports hard links and junctions. Run `python -X utf8 -B -S verify_windows.py` in the folder containing `lab.py`. The script checks CP936 and UTF-8 pipes, compares all eight results and tries a temporary project installation.
 
-The main suite includes 265 tests. On macOS with symlink support, expect 262 passes and three native Windows tests skipped. Running both pipe encodings on macOS does not verify native Windows behavior. Windows must pass all three native junction tests for checkpoint access, migration and installation. Only five named symlink tests may skip when creation is unavailable. Review each `SKIP` line. Other platforms skip the three native tests and simulate a blocked rollback rename. See [Windows troubleshooting](UPGRADE.md) before retrying a failed write.
+The main suite includes 314 tests. On macOS with symlink support, expect 311 passes and three native Windows tests skipped. Running both pipe encodings on macOS does not verify native Windows behavior. Windows must pass all three native junction tests for checkpoint access, migration and installation. Only five named symlink tests may skip when creation is unavailable. Review each `SKIP` line. Other platforms skip the three native tests and simulate a blocked rollback rename. See [Windows troubleshooting](UPGRADE.md) before retrying a failed write.
 
 ```sh
 python3 -B -S reproduce.py
@@ -83,3 +85,14 @@ The commands check the original fictional cases, resumptions and paired example.
 A new live study requires separate consent and a budget. Freeze the task, evidence, rubric, host, model and limits. Run each condition in a new session, rotate order, repeat per task, include failed attempts, then [score the matched rows](../skills/agent-context-planner/references/evaluation.md). Do not infer monetary cost or subscription savings from token totals.
 
 If Python cannot find `labs`, check the working directory. If counts change, confirm the fixture version and line endings. If links fail, use a private filesystem supporting same-directory hard links. A terminal showing unreadable messages may need UTF-8. Keep [local material private](../PRIVACY.md).
+
+## Workspaces and history
+
+Run both exercises at the project root. They are separate from the eight checks in `reproduce.py`. See [lesson 08](../learn/08-workspace/README.en.md) and [archive reproduction](PACKAGING.md).
+
+```sh
+python3 -B -S -m labs.workspace --json
+python3 -B -S -m labs.history --sizes 10 100 1000 --json
+```
+
+Check 241 sources in three partitions across 13 cases. Expect 482 evidence fingerprints for the entire workspace, eight for the report and four for the glossary index. Compare corrections, access changes and withdrawals. The macOS reference reads 61,391 / 428,270 / 4,100,309 logical bytes at 10 / 100 / 1,000 generations. Inspect snapshots, receipts, marker, controls and evidence separately. The harness warms up and records three new processes and their median for each size. Other platforms may require extra chain reads. Latency depends on the machine. These measures do not estimate model tokens, account quota or physical disk traffic.

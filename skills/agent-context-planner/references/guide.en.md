@@ -79,9 +79,9 @@ After context compaction, confirm the latest request and authority before lookin
 python3 -B scripts/continuity.py resume --store .local/demo --root assets/recovery --current assets/recovery/current.json --expected 1
 ```
 
-`--expected N` takes a positive integer from the independent record. A successful check of the new format returns `"status": "verified"`. For v0.1.0 snapshots, read-only `resume` requires a matching `--expected N` and returns `"status": "legacy_expected"`. v0.3.0 never appends to or automatically migrates that history. To continue saving, first [adopt the task in a new store](#adopt-a-legacy-task-or-roll-back).
+`--expected N` takes a positive integer from the independent record. A successful check of the new format returns `"status": "verified"`. For v0.1.0 snapshots, read-only `resume` requires a matching `--expected N` and returns `"status": "legacy_expected"`. Neither v0.3.0 nor v0.4.0 appends to or automatically migrates that history. To continue saving, first [adopt the task in a new store](#adopt-a-legacy-task-or-roll-back).
 
-**Writing in v0.3.0.** Add one pending ID with `before_effect`, then record one verified outcome using `after_effect`. Preserve existing IDs, including pending ones. For a verified historical outcome with no earlier pending entry, obtain approval and use `after_effect` with `--backfill ID` on the checkpoint command. See the [card guide](resume-card.md) for constraints and recovery.
+**Writing to a v0.3.0-compatible store.** Add one pending ID with `before_effect`, then record one verified outcome using `after_effect`. Preserve existing IDs, including pending ones. For a verified historical outcome with no earlier pending entry, obtain approval and use `after_effect` with `--backfill ID` on the checkpoint command. See the [card guide](resume-card.md) for constraints and recovery.
 
 Check the generation and **read `effects` first**. For an authorized external operation, save a unique ID with status `pending` before acting. Preserve every ID in later snapshots. Record a verified outcome with its `receipt` ID.
 
@@ -111,7 +111,7 @@ Here `reusable.main` gives 100 CNY and `next_read` points to `fee`. Open the [fe
 
 ## Adopt a legacy task or roll back
 
-v0.3.0 can copy one v0.1.0 task, preserving all snapshots and generation numbers. Use `resume` alone for inspection. Adoption and rollback require an explicit request and permission to handle **the complete task history**. Pause all writers on both sides. Both commands leave the legacy store untouched.
+This version can copy one v0.1.0 task, preserving all snapshots and generation numbers. Use `resume` alone for inspection. Adoption and rollback require an explicit request and permission to handle **the complete task history**. Pause all writers on both sides. Both commands leave the legacy store untouched.
 
 Replace the placeholders below. Keep the quotes around paths with spaces.
 
@@ -120,7 +120,7 @@ Replace the placeholders below. Keep the quotes around paths with spaces.
 - Rebuild the `CURRENT` manifest from current permissions. Check the exact goal and access to sources across every generation. If access is insufficient, stop. Never copy old permissions to make the check pass.
 - `N` is the independently confirmed generation. `ROOT` is the currently authorized evidence directory.
 
-First inspect the old task with v0.3.0. Expect `legacy_expected` at `N`. Review any unresolved changes or actions before continuing.
+First inspect the old task with the current scripts. Expect `legacy_expected` at `N`. Review any unresolved changes or actions before continuing.
 
 ```sh
 python3 -B scripts/continuity.py resume --store "OLD" --root "ROOT" --current "CURRENT" --expected N
@@ -191,3 +191,8 @@ Keep unfinished work in the checkpoint. The [candidate](../assets/candidate.json
 The preview skips entries flagged as sensitive or nonreusable (`不生成候选`). Keyword checks can miss private data. Unknown (`null`) or future verification dates, conflicts and reviews due today or earlier trigger review (`待复核`) and hide the lesson. The sample reaches review on 2027-03-26 by local date. A draft (`本地知识候选`) still needs human review and explicit permission before any inbox write. The script prints locally and never follows citations or syncs knowledge.
 
 Further details in Chinese cover [design](design.md), [context selection](context.md), [brief fields](brief.md), [handoffs](handoff.md), [evaluation](evaluation.md) and [knowledge review](knowledge.md).
+
+
+## Optional workflow checks
+
+Start with [one explicit handoff](handoff-m3.md#english) when a reviewed local workflow already exists. For an existing project, [prepare and review a dependency draft](workflow.md#english). For larger sets, [check partitions and permissions](workspace.md#english). Source checks can narrow the evidence read without conferring permission to open notes, change the project or repeat actions.

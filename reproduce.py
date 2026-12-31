@@ -6,6 +6,9 @@ import re
 import subprocess
 import sys
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 ROOT = Path(__file__).resolve().parent
 
 

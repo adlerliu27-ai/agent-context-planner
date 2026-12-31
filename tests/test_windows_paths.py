@@ -133,7 +133,9 @@ class WindowsReportTests(unittest.TestCase):
         allowed = "test_redirected_parent_rejected"
         reason = "symlink creation unavailable"
         log = "\n".join(f"{name} (case) ... ok" for name in native)
-        for name in ("test_source_review", "test_card_public", "test_scoped"):
+        for name in ("test_source_review", "test_card_public", "test_scoped",
+                    "test_install_v4", "test_handoff_v4", "test_workspace_v4",
+                    "test_temp_v4", "test_host_v4", "test_scope_v4", "test_release_v4"):
             log += f"\ntest_example ({name}.Case.test_example) ... ok"
         log += f"\n{allowed} (case) ... skipped '{reason}'\nRan {MINIMUM_TESTS} tests in 1s\nOK (skipped=1)\n"
         self.assertEqual(check_report(log, windows=True)[0], MINIMUM_TESTS)
@@ -142,6 +144,8 @@ class WindowsReportTests(unittest.TestCase):
                                       windows=True)[0], MINIMUM_TESTS)
         for invalid in (log.replace(native[-1], "test_other"),
                         log.replace("test_scoped", "test_other"),
+                        log.replace("test_workspace_v4", "test_other"),
+                        log.replace("test_release_v4", "test_other"),
                         log.replace(allowed, "test_other"),
                         log.replace(reason, "different reason"),
                         log.replace("skipped=1", "skipped=2"),

@@ -1,5 +1,20 @@
 # Version history · 版本记录
 
+## v0.4.0
+
+- Check evidence across partitions, including moves, changes in access, corrections and withdrawals. Review grants for original files and historical notes separately.
+- The installer now checks a 41-file payload and supports an independent tree digest. The v0.3.0 store format remains readable. [Upgrade](docs/UPGRADE.md) · [Reproduce](docs/REPRODUCE.md) · [Package](docs/PACKAGING.md)
+- 显式接续可少填重复字段，按变化建议保存，核实已提交的代号后可同代补卡。依赖草稿仍需独立确认。
+- 跨分区核对迁移、权限、更正与撤回。原件访问和整区历史分别授权。安装器支持 41 文件独立摘要，沿用 v0.3.0 状态格式。[升级](docs/UPGRADE.zh-CN.md) · [复现](docs/REPRODUCE.zh-CN.md) · [合成练习](learn/08-workspace/README.md)
+- The workspace checker compares path and open-handle timestamps separately on Windows. File identity, creation and modification times, size, link count and both content reads remain mandatory. The two encoding runs must agree on exactly which tests were skipped.
+- 工作区检查分别核验 Windows 路径和文件句柄的时间信息，保留文件身份、创建与修改时间、大小、链接数和两次内容核验。两种编码下跳过的测试名称必须一致。
+- Recovery checks history files with a fresh, non-following file status query on Windows and POSIX. A missing link count in a directory entry could block a valid handoff. Hard links, reparse points and partial saves still stop recovery.
+- When several agents share a computer, verify each loaded location and keep other installations intact. [Check host copies](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts)
+- 修复目录枚举返回零链接数时误拒正常历史的问题。复核时直接查询文件属性，继续拒绝硬链接别名、重解析点及未完成的保存。多 Agent 共用设备时先[只读核对宿主副本](skills/agent-context-planner/references/install.zh-CN.md#只读核对不同宿主的副本)，保留其他安装。
+- The installer supports redirected temporary directories. This release adds a read-only copy report, an early Python version check and [archive verification against a pinned source](docs/VERIFY-RELEASE.md).
+- 修复临时目录兼容性，新增只读副本检查和 Python 版本预检，并支持[逐文件核对指定提交与双包](docs/VERIFY-RELEASE.md)。
+- Try explicit handoff with fewer repeated fields, advice on whether to save and recovery of a missing card for a verified generation. Review workflow dependencies independently before relying on them.
+
 ## v0.3.0
 
 [Upgrade](docs/UPGRADE.md) · [升级](docs/UPGRADE.zh-CN.md) · [Reproduce](docs/REPRODUCE.md) · [复现](docs/REPRODUCE.zh-CN.md)

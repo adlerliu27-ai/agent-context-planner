@@ -1,19 +1,21 @@
 # Agent Context Planner
 
-[简体中文](README.zh-CN.md) · [Install](skills/agent-context-planner/references/install.md) · [Upgrade or roll back](docs/UPGRADE.md) · [Eight hands-on lessons](#agent-context-by-example) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Install](skills/agent-context-planner/references/install.md) · [Upgrade or roll back](docs/UPGRADE.md) · [Nine hands-on lessons](#agent-context-by-example) · [MIT](LICENSE)
 
 **Resume a long task after an interruption or context compaction.** This explicitly invoked Codex Skill saves verified progress on your machine, checks what changed and flags actions that may already have happened. If you last confirmed generation 3 and only generation 2 remains, it stops before returning an old note.
 
 [Try a recovery card without installation](skills/agent-context-planner/references/install.md#try-a-recovery-card) · [Select evidence for a cost audit](#try-the-skill-without-installing-it) · [Practice recovering a lost reply](labs/interrupted_actions/README.md)
 
-**v0.3.0** · [Open the Skill](skills/agent-context-planner/SKILL.md) · [Find release assets and checksums](https://github.com/adlerliu27-ai/agent-context-planner/releases)
+**[Download v0.4.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.4.0)** · [Inspect copies in Codex, DeepSeek Harness and Antigravity](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts) · [Open the Skill](skills/agent-context-planner/SKILL.md) · [Recover an interrupted handoff](skills/agent-context-planner/references/handoff-m3.md#english) · [Check a large workspace](skills/agent-context-planner/references/workspace.md#english)
+
+**Try one decision.** A source was withdrawn. Can you still use the glossary? Run `python3 -B -S -m labs.workspace` in the full project and compare the affected conclusion with the independent branch. For the standalone Skill, start with the [no-install card exercise](skills/agent-context-planner/references/install.md#try-a-recovery-card).
 
 | Goal | Choose one archive | Start here |
 | --- | --- | --- |
-| Use the Skill on your project | `agent-context-planner-v0.3.0.zip` | Open `agent-context-planner/` and try the example before installing. |
-| Learn how an agent resumes | `agent-context-by-example-v0.3.0.zip` | In `agent-context-by-example/`, run `python3 -B -S -m labs.migration`. Includes the same Skill. |
+| Use the Skill on your project | [`agent-context-planner-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-planner-v0.4.0.zip) | Open `agent-context-planner/` and try the example before installing. |
+| Learn how an agent resumes | [`agent-context-by-example-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-by-example-v0.4.0.zip) | In `agent-context-by-example/`, run `python3 -B -S -m labs.migration`. Includes the same Skill. |
 
-Use one archive. Check its SHA-256 against the matching entry in `SHA256SUMS.txt`. Keep the checksum list from a trusted source. The two copies of the Skill contain the same 31 files. **Existing v0.2.0 checkpoints need no conversion.** Read v0.1.0 histories with the [legacy workflow](docs/UPGRADE.md#inspect-the-old-task).
+Use one archive. Check its SHA-256 against the matching entry in `SHA256SUMS.txt`. Keep the checksum list from a trusted source. The two copies of the Skill contain the same 41 files. **Existing v0.3.0 and v0.2.0 checkpoints need no conversion.** Read v0.1.0 histories with the [legacy workflow](docs/UPGRADE.md#inspect-the-old-task).
 
 ## Try the Skill without installing it
 
@@ -41,6 +43,8 @@ Look for `main`, `summary`, `retrieval` and `outcomes` under `本轮` (now). The
 [Check the result in the lab](#first-experiment) · [Try a two-session checkpoint](skills/agent-context-planner/references/guide.en.md#checkpoint) · [Read the Skill guide](skills/agent-context-planner/references/guide.en.md)
 
 ## Use it on your own task
+
+**Using several agents on one computer?** [Check which copy each host loads](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts) before changing anything. Keep other hosts’ copies even when their hashes match. Switching the agent running a test leaves the designated writer for each state store unchanged.
 
 Follow the [project installation guide](skills/agent-context-planner/references/install.md) to preview, install and verify a copy in one trusted project. Then try these as **separate requests in Codex**. Fill in your own paths and use a private local folder outside version control and cloud sync.
 
@@ -90,7 +94,7 @@ python3 -B lab.py run --strategy truncate --position end --trace
 
 ## Agent Context by Example
 
-The companion course starts with the decisions you just made. Choose a question below or follow all eight lessons in order.
+The companion course starts with the decisions you just made. Choose a question below or follow all nine lessons in order.
 
 | Skill action | Experiment | Lessons |
 | --- | --- | --- |
@@ -100,6 +104,7 @@ The companion course starts with the decisions you just made. Choose a question 
 | Resume | Check changed evidence and avoid repeating an action. | [04 · Recovery](learn/04-recovery/README.en.md) · [05 · Handoffs](learn/05-handoff/README.en.md) |
 | Evaluate | Does a shorter prompt help when you count failed tasks? | [06 · Evaluation](learn/06-evaluation/README.en.md) |
 | Upgrade and resume | What if both files disappear? Can you roll back after a new save? | [07 · Migration and rollback](learn/07-migration/README.en.md) |
+| Check evidence | Which conclusions survive a withdrawal? How much history is read? | [08 · Workspaces and recovery cost](learn/08-workspace/README.en.md) |
 
 From the full project root, run `python3 -B -S -m labs.migration`. The fictional bill reaches generation 3 with a total of 103 CNY. Withhold the receipt to see `receipt_missing`. Withhold the snapshot too and the independent generation catches `generation_mismatch`. The lesson uses temporary copies.
 

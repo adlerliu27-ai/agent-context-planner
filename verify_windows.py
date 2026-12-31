@@ -14,9 +14,11 @@ NATIVE = ("test_ntfs_junctions_refuse_cli_reads_and_writes",
           "test_ntfs_junctions_refuse_adoption")
 SYMLINK_TESTS = {"test_links_in_receipt_chain_are_not_followed", "test_redirected_parent_rejected",
                  "test_refuse_symlink_source", "test_reject_link_destination", "test_fail_closed_on_symlink"}
-REQUIRED_MODULES = ("test_source_review", "test_card_public", "test_scoped")
-MINIMUM_TESTS = 185 + 34 + 27 + 19  # Base, source review, card and dependency tests.
-FILE_COUNT = 31
+REQUIRED_MODULES = ("test_source_review", "test_card_public", "test_scoped",
+                    "test_install_v4", "test_handoff_v4", "test_workspace_v4",
+                    "test_temp_v4", "test_host_v4", "test_scope_v4", "test_release_v4")
+MINIMUM_TESTS = 265 + 20 + 15 + 6 + 8  # Through the history and workspace metadata regressions.
+FILE_COUNT = 41
 if sys.version_info < (3, 12):
     raise SystemExit("Requires Python 3.12+")
 
@@ -76,7 +78,7 @@ def suite(mode, tmp):
           "skipped", len(skipped), "reproduce 8/8 text + JSON, interruption lab 10/10", flush=True)
     for line in skipped:
         print("SKIP", line.split()[0])
-    return data
+    return data, sorted(line.split()[0] for line in skipped)
 
 
 def install(tmp):

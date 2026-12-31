@@ -26,7 +26,7 @@ Use only when a long task needs reorientation. Keep full logs locally. Save mean
 
 ## 自动生成草稿与压缩后复核
 
-仅在个人明确调用本 Skill 的交接任务中使用。先按交接协议保存有意义的变更，回读并独立记录代号。草稿由已提交的一代生成，不捕获尚未保存的聊天内容。这些参数适用于 v0.3.0。
+仅在个人明确调用本 Skill 的交接任务中使用。先按交接协议保存有意义的变更，回读并独立记录代号。草稿由已提交的一代生成，不捕获尚未保存的聊天内容。这些参数适用于 v0.3.0 和 v0.4.0。
 
 ```sh
 python3 -I -B -S scripts/reorient.py --root ROOT --current CURRENT.json --store STORE --expected 3 --goal-stdin --draft

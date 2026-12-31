@@ -25,7 +25,8 @@ class Boundaries(unittest.TestCase):
                 self.assertEqual(suggest(prompt), "direct")
 
     def test_frozen_code_task_as_regression(self):
-        with TemporaryDirectory() as store:
+        with TemporaryDirectory() as tmp:
+            store = Path(tmp).resolve(strict=True)
             execute(store)
             execute(store, "better")
             a = execute(store, "conflict", 2)

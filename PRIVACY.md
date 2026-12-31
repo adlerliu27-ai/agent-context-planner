@@ -18,6 +18,10 @@ A [recovery card](skills/agent-context-planner/references/resume-card.md) contai
 
 Use a trusted local reader for the optional Python APIs. Never execute a callback named in a card or note. The host is responsible for what the reader accesses, logs or transmits. A scoped result checks the requested fact and its declared dependencies. The program still reads checkpoint metadata and history. A scoped read provides no access isolation between users sharing a store.
 
+## Review a workspace
+
+Use only explicitly selected manifests. A workflow export may expose filenames, identifiers, relationships and decisions. Treat drafts as untrusted until checked independently. Authorize original files and whole-partition history separately. An old snapshot can contain a note even after access to its source was revoked. Restrict history too when needed. Keep the latest independent pin outside the project. No watcher or cross-device sync is enabled.
+
 ## Before distributing
 
 1. Prefer a new directory populated from the reviewed file list. Never upload the whole working tree. Keep hidden state directories, environment files, untracked examples, caches and logs outside the distribution. Inspect the actual ZIP entries and their contents. Ignore rules cannot sanitize an archive or remove tracked files.
@@ -33,9 +37,11 @@ Prefer a private, unsynced folder under your own `%LOCALAPPDATA%`, outside share
 
 Inspect the access control list (ACL) on the parent before saving, then on the store, snapshots and receipts. Use Properties → Security → Advanced or `icacls "<path>"` with the actual path. Check inherited permissions and group access. If others have unintended access, stop and choose a private location. Python's `0o700` argument alone cannot establish who can access existing files or folders.
 
-In v0.2.0 and v0.3.0, protect the entire store, including `<store>/.receipts/<project>/<task>` and the `<store>/<project>/<task>/.receipt-mode` marker. Keep the last confirmed generation independently so you can detect a rollback of both snapshots and receipts.
+In v0.2.0 through v0.4.0, protect the entire store, including `<store>/.receipts/<project>/<task>` and the `<store>/<project>/<task>/.receipt-mode` marker. Keep the last confirmed generation independently so you can detect a rollback of both snapshots and receipts.
 
 ## 中文说明
+
+只选择明确获准的清单。工作流导出可能暴露文件名、编号、依赖与决策。自动草稿需要独立审核。原件和整区历史分别授权，撤回原件后旧快照仍可能含笔记，必要时一并收回历史权限。把独立复核值保存在项目外。工具不启动监听或跨设备同步。
 
 离线实验和安装脚本不调用模型、不上传检查点、不需要凭据。打开外链或将资料交给宿主助手会进入各自的处理流程，请另行核准范围。
 
@@ -56,4 +62,4 @@ In v0.2.0 and v0.3.0, protect the entire store, including `<store>/.receipts/<pr
 
 保存前先查父目录，保存后再查状态目录、快照和回执的实际访问控制列表（ACL）。可用“属性 → 安全 → 高级”，或用 `icacls "<路径>"` 查看，替换成实际路径。检查继承权限和组权限，发现意外访问权限时暂停，换到私有位置。仅凭 Python 的 `0o700` 参数无法判断现有目录和文件对谁开放。
 
-v0.2.0 和 v0.3.0 均应保护整个状态目录，包括 `<store>/.receipts/<project>/<task>` 和标记文件 `<store>/<project>/<task>/.receipt-mode`。在目录之外独立保留最后确认的代号，才能发现快照和回执同时回退。
+v0.2.0 至 v0.4.0 均应保护整个状态目录，包括 `<store>/.receipts/<project>/<task>` 和标记文件 `<store>/<project>/<task>/.receipt-mode`。在目录之外独立保留最后确认的代号，才能发现快照和回执同时回退。

@@ -186,7 +186,7 @@ sys.exit(m.main())
         def check():
             return subprocess.run([sys.executable,'-I','-B','-S',NEW/'install.py','--project',self.root,'--check'],
                                   capture_output=True,timeout=15)
-        self.assertTrue(check().stdout.startswith(b'VERIFIED 31 '))
+        self.assertTrue(check().stdout.startswith(b'VERIFIED 41 '))
         (target/'scripts/extra').write_bytes(b'synthetic')
         before=sig(target)
         self.assertEqual(check().returncode,2)
@@ -194,7 +194,7 @@ sys.exit(m.main())
     def test_package_guide_matches_manifest(self):
         import runpy
         expected=runpy.run_path(str(NEW/'install.py'))['FILES']
-        self.assertEqual(len(expected),31)
+        self.assertEqual(len(expected),41)
         self.assertEqual(sorted(expected),sorted(p.relative_to(NEW.parent).as_posix() for p in NEW.parent.rglob('*') if p.is_file()))
         for lang in ('install.md','install.zh-CN.md'):
             self.assertIn('VERIFIED '+str(len(expected)),(NEW.parent/'references'/lang).read_text(encoding='utf-8'))

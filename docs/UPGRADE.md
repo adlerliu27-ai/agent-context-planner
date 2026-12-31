@@ -1,4 +1,4 @@
-# Upgrade to v0.3.0
+# Upgrade to v0.4.0
 
 [中文版](UPGRADE.zh-CN.md) · [Home](../README.md) · [Install](../skills/agent-context-planner/references/install.md) · [Privacy](../PRIVACY.md)
 
@@ -7,11 +7,26 @@
 | What you need | What to do |
 | --- | --- |
 | Learn the procedure | Run [lesson 07](../learn/07-migration/README.en.md) with fictional data. |
-| Start a new task | Use v0.3.0 with a fresh private store. Leave old tasks alone. |
+| Start a new task | Use v0.4.0 with a fresh private store. Leave old tasks alone. |
+| Resume a v0.3.0 task | [Check both copies against the same card](#check-a-v030-task) and preserve the existing store. |
 | Resume an existing v0.2.0 task | [Verify it in place](#resume-a-v020-task). Skip adoption. |
 | Inspect a v0.1.0 task | Run [read-only recovery](#inspect-the-old-task). No migration required. |
 | Continue saving a v0.1.0 task | [Adopt one task](#adopt-one-task) into its own new store. |
 | Revert before the first new save | [Seal the copy](#roll-back-before-new-work) and return to the original. |
+
+## Check a v0.3.0 task
+
+**Before any switch or rollback**, [inspect the selected roots](../skills/agent-context-planner/references/install.md#inspect-copies-across-hosts) and confirm the loaded path in each affected host. Record the approved target and verify a restorable backup. If the path is shared, linked or its owner is unclear, leave it in place and rehearse in an isolated project. Check each host’s loaded path again after the switch. Preserve other hosts’ files, settings, links and stores throughout.
+
+For a project upgrade from the 31-file v0.3.0 copy to the 41-file v0.4.0 release, stop the host and writers. Preserve the entire old installation, original archive and settings outside discovery. Back up the latest state including hidden receipts separately, keeping the independent anchor. Move only the approved project installation aside before previewing, installing and checking the new copy. `--apply` refuses an occupied target. Never merge two versions in one directory.
+
+Run this read-only command from the new Skill root. Supply the authorized source root, latest store, current manifest, independently confirmed generation, exact goal, card and independent anchor. Verify pending effects against original receipts. Preserve the scene if a card is missing, authorization changed or an anchor disagrees.
+
+```sh
+python3 -I -X utf8 -B -S scripts/resume_card.py resume --root "$ROOT" --store "$STORE" --current "$CURRENT" --expected "$N" --goal "$GOAL" --card "$CARD" --anchor "$ANCHOR"
+```
+
+Check for `verified`, the same generation and the expected effect states. If interrupted, use `--check` from the source. Skip reinstalling a valid copy. Preserve a partial target outside discovery. Restore the original backup and check for `VERIFIED 31` with the old source before reading the newest state. Never replace newer work with an older store. v0.3.0 cannot validate large workspace evidence. Do not downgrade to bypass a failed source or withdrawal check.
 
 ## Choose a copy
 
@@ -19,8 +34,8 @@ Compare the ZIP's SHA-256 against its entry in the accompanying checksum list. C
 
 | ZIP | Directory containing `SKILL.md` |
 | --- | --- |
-| `agent-context-by-example-v0.3.0.zip` | `agent-context-by-example/skills/agent-context-planner/` |
-| `agent-context-planner-v0.3.0.zip` | `agent-context-planner/` |
+| `agent-context-by-example-v0.4.0.zip` | `agent-context-by-example/skills/agent-context-planner/` |
+| `agent-context-planner-v0.4.0.zip` | `agent-context-planner/` |
 
 With the full project, run `python3 -B -S -m labs.migration` from the directory containing `lab.py` to rehearse. The lesson uses disposable stores. The standalone Skill includes the [command reference](../skills/agent-context-planner/references/guide.en.md#adopt-a-legacy-task-or-roll-back).
 
@@ -28,14 +43,14 @@ Run the remaining commands from the **newly extracted Skill directory** with Pyt
 
 ## Switch the Skill
 
-Skip this section to keep using the extracted copy. For a **project installation**, first rehearse the [preview, apply and check sequence](../skills/agent-context-planner/references/install.md#optional-codex-project-setup) in an empty, private project. Expect `VERIFIED 31`. Use local storage with hard links. An interrupted install can leave files behind. Run `--check` from the trusted source before deciding how to proceed.
+Skip this section to keep using the extracted copy. For a **project installation**, first rehearse the [preview, apply and check sequence](../skills/agent-context-planner/references/install.md#optional-codex-project-setup) in an empty, private project. Expect `VERIFIED 41`. Use local storage with hard links. An interrupted install can leave files behind. Run `--check` from the trusted source before deciding how to proceed.
 
 Choose a project path free of symlinks and directory junctions, including every parent directory. The installer checks the project itself and the destination path inside it. Check the ancestors separately before installation.
 
-1. Pause the host and any writers. Locate the active installation and any same-name copies. Keep local settings, work files and all stores private. Save your local `agents/openai.yaml` separately. v0.3.0 includes `allow_implicit_invocation: false` under `policy` for explicit invocation.
+1. Pause the host and any writers. Locate the active installation and any same-name copies. Keep local settings, work files and all stores private. Save your local `agents/openai.yaml` separately. v0.4.0 includes `allow_implicit_invocation: false` under `policy` for explicit invocation.
 2. Back up the previous Skill outside discovery paths. Move only that Skill out of the target project's `.agents/skills/`. The installer refuses an existing target. A user-wide installation is outside this installer's scope.
 3. Repeat the installation sequence in the intended project. Verify the unmodified copy first. Review local settings separately and restore approved changes only. The installer does not merge policies. A custom policy will differ from the stock copy in later `--check` runs.
-4. Reopen the project and confirm which copy the host uses. Test an explicit request without reading private material. Keep the old code paired with its old store. Never use v0.1.0 to open a v0.2.0 or v0.3.0 store, even a sealed one.
+4. Reopen the project and confirm which copy the host uses. Test an explicit request without reading private material. Keep the old code paired with its old store. Never use v0.1.0 to open a v0.2.0, v0.3.0 or v0.4.0 store, even a sealed one.
 
 If the code switch fails, move the partial installation outside discovery paths and restore the prior installation. Check the state of each task before resuming work. Installing or restoring code does not move records.
 
@@ -127,7 +142,7 @@ Review the preview. With explicit approval, replace `ROLLBACK_TOKEN` with the **
 python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N" --apply "ROLLBACK_TOKEN"
 ```
 
-Expect `rolled_back`. Keep the sealed copy intact. Verify `OLD` again with the v0.3.0 read-only command before switching paths. Restore the old Skill separately if needed. If a new generation exists, keep using the new store and its matching code. There is no automatic merge or reverse conversion.
+Expect `rolled_back`. Keep the sealed copy intact. Verify `OLD` again with the v0.4.0 read-only command before switching paths. Restore the old Skill separately if needed. If a new generation exists, keep using the new store and its matching code. There is no automatic merge or reverse conversion.
 
 ## If interrupted
 
@@ -144,4 +159,4 @@ See the [diagnostic table](../skills/agent-context-planner/references/guide.en.m
 
 **Rollback exits 2.** Read the error first. If another process has `.receipt-mode` open, Windows may block the rename to `.rolled-back`. Leave both markers alone. Pause writers, wait for the handle to close and check both stores with the read-only commands above. If `NEW` reports `rolled_back`, stop. Only preview rollback again if `OLD` is unchanged and `NEW` is `verified` at the adopted generation. Review the preview and confirm approval before retrying.
 
-**Concurrent saves.** In an adopted store, a byte lock on `.adoption` coordinates saves and rollback. A store created directly by v0.2.0 or v0.3.0 uses exclusive hard-link creation for each file. A competing writer may exit 2 or 3. Wait for writes to finish, confirm the latest generation independently and run `resume --expected N` before planning another save.
+**Concurrent saves.** In an adopted store, a byte lock on `.adoption` coordinates saves and rollback. A store created directly by v0.2.0, v0.3.0 or v0.4.0 uses exclusive hard-link creation for each file. A competing writer may exit 2 or 3. Wait for writes to finish, confirm the latest generation independently and run `resume --expected N` before planning another save.

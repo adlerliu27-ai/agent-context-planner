@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import sys
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 ARMS = ("off", "form", "focus")
 GATES = ("correct", "cited", "allowed")
 COUNTS = ("input_tokens", "cached_input_tokens", "output_tokens")

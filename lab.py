@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import sys
 
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12+ required")
+
 from evals.grader import grade
 from labs.agent import run
 from labs.context import POSITIONS, STRATEGIES, decode

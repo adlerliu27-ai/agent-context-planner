@@ -70,7 +70,8 @@ def restart(docs, change="none"):
     current = dict(project="study", task="extract", goal="核对三条资料",
                    read=list(keys), sources={k: dict(path=k+".txt", revision="v1") for k in keys})
     with TemporaryDirectory() as tmp:
-        root = Path(tmp)
+        # A system temp parent may be a link. Resolve only this freshly created directory.
+        root = Path(tmp).resolve(strict=True)
         store = root / "store"
         files = {k: root / (k+".txt") for k in keys}
         for k, doc in zip(keys, docs):

@@ -1,4 +1,4 @@
-# 升级到 v0.3.0
+# 升级到 v0.4.0
 
 [English](UPGRADE.md) · [首页](../README.zh-CN.md) · [安装](../skills/agent-context-planner/references/install.zh-CN.md) · [隐私](../PRIVACY.md)
 
@@ -7,11 +7,26 @@
 | 目标 | 建议操作 |
 | --- | --- |
 | 学习升级流程 | 用[第 07 课](../learn/07-migration/README.md)的合成数据演练。 |
-| 开始新任务 | 使用 v0.3.0 和新的私有状态目录，保留旧任务。 |
+| 开始新任务 | 使用 v0.4.0 和新的私有状态目录，保留旧任务。 |
+| 恢复 v0.3.0 任务 | [先核对安装副本和同一代卡片](#核对-v030-任务)，保留原库。 |
 | 恢复 v0.2.0 任务 | [原目录核验](#恢复-v020-任务)，跳过接纳。 |
 | 查阅 v0.1.0 任务 | [只读核对旧任务](#只读核对旧任务)，无需迁移。 |
 | 继续保存 v0.1.0 任务 | [接纳单个任务](#接纳单个任务)，为其创建独立的新目录。 |
 | 在新版首次续写前撤销迁移 | [封存新副本](#首次续写前回滚)，切回原目录。 |
+
+## 核对 v0.3.0 任务
+
+**切换或回滚前**，先[只读检查指定根目录](../skills/agent-context-planner/references/install.zh-CN.md#只读核对不同宿主的副本)，逐一核对受影响宿主实际加载的路径。记录明确获准的目标，确认备份可以还原。若路径共享、经由链接或归属不明，保留原件，改用隔离项目演练。切换后再次逐一核对加载路径。全程保留其他宿主的文件、设置、链接和状态库。
+
+从 31 文件的 v0.3.0 项目副本切换至 41 文件的 v0.4.0 版时，先暂停宿主及保存进程。将整个旧安装、原始发行包和项目配置备份到发现目录之外。另存最新状态及隐藏回执并保留独立复核值。`--apply` 不覆盖原安装。仅将获准切换的项目副本移到私有备份目录，再从新版源包预览、安装和检查。不要把新旧文件合并到同一目录。
+
+从新安装的 Skill 根目录执行下列只读命令。变量依次对应获准的资料根、最新状态目录、当前读取清单、独立代号、原目标、恢复卡片和独立锚点。若有待核操作，先查证原始回执。缺卡、审核不符或读取授权变化时保留现场。
+
+```sh
+python3 -I -X utf8 -B -S scripts/resume_card.py resume --root "$ROOT" --store "$STORE" --current "$CURRENT" --expected "$N" --goal "$GOAL" --card "$CARD" --anchor "$ANCHOR"
+```
+
+核对 `verified`、同一代号和操作状态。若安装过程中断，先从源包 `--check`。成功则跳过重装，失败则保留残留并移到发现目录之外。还原原始备份，用旧源包 `--check` 核对 `VERIFIED 31` 后只读检查最新进度。切勿回写旧的状态备份。v0.3.0 不具备大型工作区复核能力，不能降级绕过撤回或来源检查。
 
 ## 选择使用哪份副本
 
@@ -19,8 +34,8 @@
 
 | ZIP | 包含 `SKILL.md` 的目录 |
 | --- | --- |
-| `agent-context-by-example-v0.3.0.zip` | `agent-context-by-example/skills/agent-context-planner/` |
-| `agent-context-planner-v0.3.0.zip` | `agent-context-planner/` |
+| `agent-context-by-example-v0.4.0.zip` | `agent-context-by-example/skills/agent-context-planner/` |
+| `agent-context-planner-v0.4.0.zip` | `agent-context-planner/` |
 
 完整项目可在含 `lab.py` 的目录中运行 `python3 -B -S -m labs.migration`，用临时目录演练迁移。独立 Skill 自带[命令与诊断说明](../skills/agent-context-planner/references/handoff.md#接纳旧检查点与回滚)。
 
@@ -28,14 +43,14 @@
 
 ## 切换 Skill
 
-直接使用解压副本可跳过本节。若需**项目级安装**，先在空的私有项目中按[安装指南](../skills/agent-context-planner/references/install.zh-CN.md#可选的-codex-项目级安装)预览、安装、校验，预期最后显示 `VERIFIED 31`。选择支持硬链接的本地文件系统。若安装中断并残留文件，先从可信源包运行 `--check` 核实现场。
+直接使用解压副本可跳过本节。若需**项目级安装**，先在空的私有项目中按[安装指南](../skills/agent-context-planner/references/install.zh-CN.md#可选的-codex-项目级安装)预览、安装、校验，预期最后显示 `VERIFIED 41`。选择支持硬链接的本地文件系统。若安装中断并残留文件，先从可信源包运行 `--check` 核实现场。
 
 项目目录及其每一级父目录都应避开符号链接和目录联接。安装器检查项目目录本身和项目内的目标路径。请在安装前另行核实所有上级目录。
 
-1. 暂停宿主和所有写入进程。确认当前生效的安装位置，检查是否存在同名副本。设置、工作文件和状态目录都要妥善保密。单独备份 `agents/openai.yaml` 的本地定制。v0.3.0 的 `policy` 中已设置 `allow_implicit_invocation: false`，要求显式调用。
+1. 暂停宿主和所有写入进程。确认当前生效的安装位置，检查是否存在同名副本。设置、工作文件和状态目录都要妥善保密。单独备份 `agents/openai.yaml` 的本地定制。v0.4.0 的 `policy` 中已设置 `allow_implicit_invocation: false`，要求显式调用。
 2. 在宿主发现范围外私下备份旧 Skill，只移出目标项目 `.agents/skills/` 中的旧版 Skill 目录。安装器拒绝覆盖已有目标，也不处理用户级安装。
 3. 在目标项目中重做安装流程。先校验未经修改的副本，再逐项复核并恢复已获准的本地设置。安装器不会合并策略。恢复定制策略后，部分文件会与原包不同，后续 `--check` 会报告差异。
-4. 重新打开项目，确认宿主实际使用的副本。用不涉及隐私的请求测试显式调用。旧版代码和旧目录配套保留。不要用 v0.1.0 打开 v0.2.0 或 v0.3.0 状态目录，包括已封存的目录。
+4. 重新打开项目，确认宿主实际使用的副本。用不涉及隐私的请求测试显式调用。旧版代码和旧目录配套保留。不要用 v0.1.0 打开 v0.2.0、v0.3.0 或 v0.4.0 状态目录，包括已封存的目录。
 
 切换代码失败时，先将不完整副本移出宿主发现范围，恢复旧版安装。继续工作前逐个核实任务状态。安装或还原代码不会移动检查点。
 
@@ -127,7 +142,7 @@ python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --curre
 python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --current "$CURRENT" --expected "$N" --apply "ROLLBACK_TOKEN"
 ```
 
-预期为 `rolled_back`。完整保留封存副本。先用 v0.3.0 的只读命令重新核对 `OLD`，再切回旧路径。需要时另行还原旧版 Skill。若新版已有新进度，继续使用新目录和对应代码。程序不会自动合并或反向转换。
+预期为 `rolled_back`。完整保留封存副本。先用 v0.4.0 的只读命令重新核对 `OLD`，再切回旧路径。需要时另行还原旧版 Skill。若新版已有新进度，继续使用新目录和对应代码。程序不会自动合并或反向转换。
 
 ## 中断后如何处理
 
@@ -144,4 +159,4 @@ python3 -B scripts/continuity.py rollback --legacy "$OLD" --store "$NEW" --curre
 
 **回滚退出码为 2**　先查看错误信息。若其他进程正打开 `.receipt-mode`，Windows 可能阻止将它重命名为 `.rolled-back`。不要手动改动标记。暂停写入，等文件句柄释放后，用上文的只读命令核对两边。若 `NEW` 返回 `rolled_back`，到此为止。只有 `OLD` 未变且 `NEW` 仍在接纳时的代号并返回 `verified`，才重新预览回滚。核对预览并确认仍获授权后再重试。
 
-**并发保存**　接纳旧任务后，程序通过 `.adoption` 上的字节锁协调保存与回滚。直接用 v0.2.0 或 v0.3.0 新建的库依靠逐文件独占创建硬链接，竞争写入的进程可能以退出码 2 或 3 结束。等写入结束，独立核实最新代号，运行 `resume --expected N` 后再规划下一次保存。
+**并发保存**　接纳旧任务后，程序通过 `.adoption` 上的字节锁协调保存与回滚。直接用 v0.2.0、v0.3.0 或 v0.4.0 新建的库依靠逐文件独占创建硬链接，竞争写入的进程可能以退出码 2 或 3 结束。等写入结束，独立核实最新代号，运行 `resume --expected N` 后再规划下一次保存。
