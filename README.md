@@ -1,136 +1,134 @@
 # Agent Context Planner
 
-[简体中文](README.zh-CN.md) · [Install](skills/agent-context-planner/references/install.md) · [Upgrade or roll back](docs/UPGRADE.md) · [Nine hands-on lessons](#agent-context-by-example) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Download v0.4.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.4.0) · [Try the Skill](#try-the-skill-without-installing-it) · [Nine lessons](#agent-context-by-example) · [MIT](LICENSE)
 
-**Resume a long task after an interruption or context compaction.** This explicitly invoked Codex Skill saves verified progress on your machine, checks what changed and flags actions that may already have happened. If you last confirmed generation 3 and only generation 2 remains, it stops before returning an old note.
+**Resume a long AI task with a clear view of what you can still trust.** Agent Context Planner (ACP) is a local Skill you invoke explicitly. Choose what the agent needs to read, save a checkpoint and check what changed before the next session.
 
-[Try a recovery card without installation](skills/agent-context-planner/references/install.md#try-a-recovery-card) · [Select evidence for a cost audit](#try-the-skill-without-installing-it) · [Practice recovering a lost reply](labs/interrupted_actions/README.md)
+Suppose a report says **60% of trips were on time**. The report is untouched, but someone corrected the source from 12 of 20 trips to 10 of 20. Should the agent quote 60% again? In the [v0.4.0 workspace exercise](#can-you-still-quote-the-report), the report needs review. An independent glossary still passes its own check.
 
-**[Download v0.4.0](https://github.com/adlerliu27-ai/agent-context-planner/releases/tag/v0.4.0)** · [Inspect copies in Codex, DeepSeek Harness and Antigravity](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts) · [Open the Skill](skills/agent-context-planner/SKILL.md) · [Recover an interrupted handoff](skills/agent-context-planner/references/handoff-m3.md#english) · [Check a large workspace](skills/agent-context-planner/references/workspace.md#english)
+## Start here
 
-**Try one decision.** A source was withdrawn. Can you still use the glossary? Run `python3 -B -S -m labs.workspace` in the full project and compare the affected conclusion with the independent branch. For the standalone Skill, start with the [no-install card exercise](skills/agent-context-planner/references/install.md#try-a-recovery-card).
+Choose **one** archive. The full project includes the same 41 Skill files. Check the download against a trusted copy of the [release checksums](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/SHA256SUMS.txt) and extract it into a fresh directory.
 
-| Goal | Choose one archive | Start here |
+| Goal | Download | Where to run commands |
 | --- | --- | --- |
-| Use the Skill on your project | [`agent-context-planner-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-planner-v0.4.0.zip) | Open `agent-context-planner/` and try the example before installing. |
-| Learn how an agent resumes | [`agent-context-by-example-v0.4.0.zip`](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-by-example-v0.4.0.zip) | In `agent-context-by-example/`, run `python3 -B -S -m labs.migration`. Includes the same Skill. |
+| Try ACP on a sample task | [agent-context-planner-v0.4.0.zip](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-planner-v0.4.0.zip) | `agent-context-planner/`, beside `SKILL.md` |
+| Run the offline labs | [agent-context-by-example-v0.4.0.zip](https://github.com/adlerliu27-ai/agent-context-planner/releases/download/v0.4.0/agent-context-by-example-v0.4.0.zip) | `agent-context-by-example/`, beside `lab.py`. For the Skill, enter `skills/agent-context-planner/`. |
 
-Use one archive. Check its SHA-256 against the matching entry in `SHA256SUMS.txt`. Keep the checksum list from a trusted source. The two copies of the Skill contain the same 41 files. **Existing v0.3.0 and v0.2.0 checkpoints need no conversion.** Read v0.1.0 histories with the [legacy workflow](docs/UPGRADE.md#inspect-the-old-task).
+The Python examples run offline with **CPython 3.12+** and the standard library. No model or API key is needed. Recovery exercises need temporary storage with hard-link support. Some terminal output is in Chinese.
+
+**Windows PowerShell** · Check `python --version`. Replace `python3 -B` with `python -X utf8 -B` throughout, keeping any following flags. In a recovery manifest (`--current`), use forward slashes for `sources.*.path` relative to `--root`, e.g. `records/main.json`.
 
 ## Try the Skill without installing it
 
-A fictional bill claims a workflow cut costs by 24%. You have room for four short records. **Which four would you keep to check the claim?**
-
-Open the folder containing [`SKILL.md`](skills/agent-context-planner/SKILL.md). In the standalone ZIP, open `agent-context-planner/`. In the full project, open `skills/agent-context-planner/`. Paste this into a file-aware assistant there.
-
-```text
-Read SKILL.md and use Focus on assets/audit.json.
-Which records do we need to compare cost per successful task?
-Defer anything unnecessary. Say when you would stop for missing evidence.
-Only plan the lookup. Do not open the billing records or write files.
-```
-
-To check the selection offline, run this from the same folder with Python 3.12+ and the standard library. No model, API key or extra packages are needed.
-
-**Windows** · Check `python --version` for Python 3.12+. Replace `python3 -B` throughout with `python -X utf8 -B`. In `--current` JSON, write each `sources.*.path` relative to `--root` with forward slashes, for example `records/main.json`.
+Someone claims that compressing the context cut costs by 24%. Which records would you check? Run this in the **Skill directory**.
 
 ```sh
 python3 -B scripts/planner.py focus assets/audit.json
 ```
 
-Look for `main`, `summary`, `retrieval` and `outcomes` under `本轮` (now). The long `history` log stays under `稍后` (later). The plan leaves 40 estimated characters free. It only reads the brief. **Without the success count, the agent should withhold the unit cost.**
+Look for `本轮` (read now) beside `main`, `summary`, `retrieval` and `outcomes`. The long `history` goes under `稍后` (later). The estimate leaves 40 characters after reserving space for the answer. Focus reads the supplied brief and plans the lookup. It has yet to open the bills or verify the claim. Without the number of successful tasks, hold the conclusion.
 
-[Check the result in the lab](#first-experiment) · [Try a two-session checkpoint](skills/agent-context-planner/references/guide.en.md#checkpoint) · [Read the Skill guide](skills/agent-context-planner/references/guide.en.md)
+To see a save and a fresh-process recovery, follow the [temporary recovery card exercise](skills/agent-context-planner/references/install.md#try-a-recovery-card). To see the bill and the answer, jump to the [offline demo](#agent-context-by-example).
 
-## Use it on your own task
+## Use ACP on your own task
 
-**Using several agents on one computer?** [Check which copy each host loads](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts) before changing anything. Keep other hosts’ copies even when their hashes match. Switching the agent running a test leaves the designated writer for each state store unchanged.
+Choose just the [action](skills/agent-context-planner/references/guide.en.md) you need. For a short lookup or a one-off edit, you can usually skip ACP.
 
-Follow the [project installation guide](skills/agent-context-planner/references/install.md) to preview, install and verify a copy in one trusted project. Then try these as **separate requests in Codex**. Fill in your own paths and use a private local folder outside version control and cloud sync.
+| When you need to… | Ask for |
+| --- | --- |
+| Decide whether a fixed program can do the job | **Design** · Choose a workflow and define when to stop. |
+| Find a number buried in a long log | **Focus** · Identify required fields, source versions and gaps. |
+| Pause at a milestone before switching sessions | **Checkpoint** · Save verified progress, open questions, actions and the next step. |
+| Check for an old snapshot or a submission that may have succeeded | **Resume** · Compare the current scope and evidence with the last verified save. Check outstanding receipts first. |
+| Compare two prompting strategies | **Evaluate** · Count failed attempts and measure total cost per successful task. |
 
-In Antigravity, open the target workspace and ask in plain language, for example, “Read `.agents/skills/agent-context-planner/SKILL.md` and use Checkpoint.” The `$agent-context-planner` syntax below is for Codex. The installer only sets up the selected project.
+### Save now and resume later
+
+In Codex, confirm which [SKILL.md](skills/agent-context-planner/SKILL.md) loaded. The shipped policy disables implicit invocation. Replace the placeholders below with your own values. Use a private local store outside the installation, version control and synced folders. Designate one writer per store.
 
 ```text
 $agent-context-planner Checkpoint
-Save verified progress and a new recovery card in <private folder>. Include unresolved actions.
-Read back the save. Give me the project ID, task ID, folder, generation,
-current manifest, card path, exact goal (including punctuation), anchor and next step.
+Project <ID>, task <ID>, exact goal "<goal>".
+Read only <approved evidence and scope>. Save only in <private store and card location>.
+Record verified facts, gaps, any pending actions and the next step.
+Read back the save and report the generation and card anchor.
 ```
+
+Keep the exact goal, generation and anchor **separately from the card and store**. If you confirmed generation 3 but only generation 2 remains, stop. If every copy of the record rolls back together, ACP may have no way to tell.
 
 ```text
 $agent-context-planner Resume
-Resume <project ID / task ID> from <private folder>. I last confirmed generation <N>.
-Use <manifest> and <card>. My independent anchor is <value>. Start read-only.
-Check that number, the anchor and my current permissions first. Stop on a mismatch.
-Compare my current goal with the exact text from the handoff.
-Show changed evidence and unresolved actions. Do not repeat a submission.
+Project <ID>, task <ID>, exact goal "<same goal>".
+Use <store and card>, independent generation <N> and anchor <SHA-256>.
+Current read permission covers <scope>. Verify read-only.
+Report what changed, what is still usable and what needs checking. Do not write or repeat actions.
 ```
 
-Save at milestones. The Skill cannot monitor quota or recover unsaved work. **Keep the generation, exact goal and anchor outside both the store and the card.** A copied card alone cannot reveal a rollback of the entire folder. When a reply is lost, inspect the durable state first. A missing card can be reissued for a confirmed generation. A pending action requires its own receipt.
+- **Lost reply after a submission?** Before an authorized submission, save a unique action ID as pending. On `verify_only`, check the actual destination or its receipt. An unknown result gives no permission to retry. ACP cannot authenticate an external receipt.
+- **Session interrupted?** ACP has no background autosave or quota monitor. It cannot recover unsaved work. For an independently reviewed [one-task handoff](skills/agent-context-planner/references/handoff-m3.md#english), `advise` can recommend `reuse` without writing. A missing card may follow a successful save. Verify the committed generation and preview `repair` before explicitly authorizing a same-generation reissue.
+- **More than one host?** [Inspect each loaded location](skills/agent-context-planner/references/install.md#inspect-copies-across-hosts). Antigravity can read a specified file. If DeepSeek Harness supports loading by name, verify the returned path. `--inspect-root` inventories selected locations only. The [optional project installer](skills/agent-context-planner/references/install.md#optional-codex-project-setup) targets `.agents/skills/agent-context-planner/`, which may be shared. Leave shared and other hosts’ copies untouched. ACP does not synchronize devices.
+- **Existing tasks?** Back up the complete store, including `.receipts`. [Verify v0.3.0 and v0.2.0 in place](docs/UPGRADE.md) without conversion. Keep [v0.1.0 history read-only](docs/UPGRADE.md#inspect-the-old-task). To save again, explicitly [adopt one verified task](docs/UPGRADE.md#adopt-one-task) into a separate new store.
 
-**After compaction.** Reconfirm the latest request and permissions. Use [card recovery](skills/agent-context-planner/references/resume-card.md#english-quick-guide) with the independent anchor or [a compact lookup](skills/agent-context-planner/references/reorient.md#english) for a known source. The scripts cannot change the host’s context window or save automatically.
+[What changed in v0.4.0](CHANGELOG.md) · [Recovery card reference](skills/agent-context-planner/references/resume-card.md#english-quick-guide) · [Verify the release archives](docs/VERIFY-RELEASE.md#english)
 
-**Research and evaluation** · A metrics file can still be marked `reusable` after its test set or evaluation script changes. Check the dependencies before relying on a result. A trusted host can opt into [Python source checks](skills/agent-context-planner/references/resume-card.md#optional-source-review). Use the full check unless the host has independently verified which dependencies suffice for one note. [Recovery guide](skills/agent-context-planner/references/guide.en.md#resume) · [Privacy and storage](PRIVACY.md)
+## Agent Context by Example
 
-## First experiment
-
-**Does the 24% saving survive the audit?** In the full project, switch to the directory containing `lab.py`. The lab runs independently of the Skill and uses the same four records you selected.
+Run the following from the **full project root**. The labs use fictional data. Start with the question from the Focus exercise.
 
 ```sh
 python3 -B lab.py demo
 ```
 
-| Strategy | Result | What the agent sees at the end |
-| --- | --- | --- |
-| Full history | PASS | All charges and success counts |
-| Truncated history | FAIL | A receipt for reading `main`, but no amount |
-| Focused evidence | PASS | The four records with their values and sources |
+Expect `full PASS`, `truncate FAIL`, `focus PASS`. The middle failure is intentional. Truncation kept the record of reading the bill but dropped the amount. Run `python3 -B lab.py run --strategy truncate --position end --trace` to move the bill to the end. This time truncation passes.
 
-The middle failure is deliberate. The main charge fell from 1,000 to 760, but after extra fees and two failed tasks, **cost per success rose from 100 to 120**. Try moving the main charge to the end of the log. Can truncation pass this time?
+| Same ten tasks | Main charge | Summary + retrieval | Successful tasks | Cost per success |
+| --- | ---: | ---: | ---: | ---: |
+| A | 1,000 | 0 + 0 | 10 | 1,000 / 10 = **100** |
+| B | 760 | 140 + 60 | 8 | 960 / 8 = **120** |
 
-```sh
-python3 -B lab.py run --strategy truncate --position end --trace
-```
+The main charge fell 24%. Once you count extra costs and failed attempts, **cost per success rose 20%**. These are fictional cost units. [Inspect the bill](cases/README.en.md) or [read the scoring rules](evals/README.en.md).
 
-## Agent Context by Example
-
-The companion course starts with the decisions you just made. Choose a question below or follow all nine lessons in order.
-
-| Skill action | Experiment | Lessons |
-| --- | --- | --- |
-| Design | When is a formula enough? What should an agent retry? | [00 · Choosing a workflow](learn/00-why-agents/README.en.md) · [01 · Agent loop](learn/01-agent-loop/README.en.md) |
-| Focus | Move a record, reproduce the failure and keep the evidence. | [02 · Context window](learn/02-context-window/README.en.md) · [03 · Filtering](learn/03-context-management/README.en.md) |
-| Checkpoint | Stop a process during a save. Which work survives? | [04 · Recovery](learn/04-recovery/README.en.md) |
-| Resume | Check changed evidence and avoid repeating an action. | [04 · Recovery](learn/04-recovery/README.en.md) · [05 · Handoffs](learn/05-handoff/README.en.md) |
-| Evaluate | Does a shorter prompt help when you count failed tasks? | [06 · Evaluation](learn/06-evaluation/README.en.md) |
-| Upgrade and resume | What if both files disappear? Can you roll back after a new save? | [07 · Migration and rollback](learn/07-migration/README.en.md) |
-| Check evidence | Which conclusions survive a withdrawal? How much history is read? | [08 · Workspaces and recovery cost](learn/08-workspace/README.en.md) |
-
-From the full project root, run `python3 -B -S -m labs.migration`. The fictional bill reaches generation 3 with a total of 103 CNY. Withhold the receipt to see `receipt_missing`. Withhold the snapshot too and the independent generation catches `generation_mismatch`. The lesson uses temporary copies.
-
-### Bonus lab · One job, two possible outcomes
-
-Run `python3 -B -S labs/interrupted_actions/lab.py` from the full project root. A telescope image may already be in the inspection queue when the worker disappears. Compare a crash just before the commit with a crash just after it. The [four scenarios](labs/interrupted_actions/README.md) include missing evidence and a lost recovery card.
-
-## Reproduce the results
-
-From the course root, run the offline checks. Expect eight PASS lines. Some data and terminal messages are in Chinese. The [English reproduction guide](docs/REPRODUCE.md) explains the output.
+### Can you still quote the report?
 
 ```sh
-python3 -B reproduce.py
-python3 -B -m unittest discover -s tests
+python3 -B -S -m labs.workspace
 ```
 
-Work through [the bill](cases/README.en.md), [the exhibition](cases/transfer/README.en.md) and [the grader](evals/README.en.md). The deterministic exercises use fictional data. Separate reports document [the original comparison](reports/m0-m1.en.md), [process recovery](reports/m2.en.md) and [nine independent model trials](reports/m3.en.md). In that small pilot a blank template used fewer total tokens overall than either alternative. It cannot predict subscription savings.
+This v0.4.0 exercise follows 241 sources across three partitions. Compare `correction` and `withdrawn` with the corresponding glossary checks. Both changes put the report under `review`. The glossary returns `ready` on a separate check. ACP leaves the old report intact for review.
 
-> **Planned in December 2026 for current models and tools.** Future systems may handle context automatically. Retest the defaults after upgrades and retire steps that no longer help.
+The [workspace checker](skills/agent-context-planner/references/workspace.md#english) needs an independently reviewed dependency graph and current permissions for sources and partition histories separately. A draft cannot approve itself. A missing dependency can hide a change. A move needs approval and matching content. `ready` applies only to the evidence checked. Verify the main task and any actions separately. Pause on `review` or `blocked`.
 
-## Before sharing
+### Nine hands-on lessons
 
-Read [privacy and distribution](PRIVACY.md) and [sources and licensing](SOURCES.md). Keep working state, personal examples and trial logs private. [Version history](CHANGELOG.md) distinguishes the planning date, historical experiments and publication date.
+| Question | Start with |
+| --- | --- |
+| When do I need an agent? | [00 · Choosing a workflow](learn/00-why-agents/README.en.md) · [01 · Agent loop](learn/01-agent-loop/README.en.md) |
+| Which evidence fits? | [02 · Context window](learn/02-context-window/README.en.md) · [03 · Filtering](learn/03-context-management/README.en.md) |
+| What survives an interruption? | [04 · Recovery](learn/04-recovery/README.en.md) · [05 · Handoff](learn/05-handoff/README.en.md) |
+| Did the change pay off? | [06 · Evaluation](learn/06-evaluation/README.en.md) |
+| Can I trust an older copy? | [07 · Migration and rollback](learn/07-migration/README.en.md) · [08 · Workspace checks](learn/08-workspace/README.en.md) |
 
-## Questions and feedback
+### More experiments
 
-Contact Mingjia Liu at <mingjial@smu.edu> or [open an issue](https://github.com/adlerliu27-ai/agent-context-planner/issues). For a bug report, include the version, operating system and a minimal example. Remove personal paths, private text and credentials before sharing.
+- Compare a crash just before and just after a submission with `python3 -B -S labs/interrupted_actions/lab.py`. [Four scenarios](labs/interrupted_actions/README.md) cover missing evidence and a lost card.
+- Try `python3 -B -S -m labs.migration` for missing receipts and snapshots. Explore process recovery with `python3 -B -m labs.recovery demo` and handoffs with `python3 -B -m labs.team`.
+- Run `python3 -B -S -m labs.history` for synthetic histories of 10, 100 and 1,000 generations. It measures logical bytes read and command time. Neither tells you how many model tokens or how much quota you used.
 
-The [MIT license](LICENSE) permits commercial use of the original materials. Keep the copyright and permission notices when redistributing copies or substantial portions. No separate approval is required.
+**What about real model calls?** In a [small pilot](reports/m3.en.md), three approaches each tried three tasks once. All nine trials passed. The blank form used the fewest tokens overall. The Focus group used a fixed version of the M2 guide. These results cannot establish quota savings for the full Skill.
+
+### Reproduce the checks
+
+```sh
+python3 -B -S reproduce.py
+python3 -B -S -m unittest discover -s tests
+python3 -B lab.py grade --case audit --submission evals/submissions/correct.json
+```
+
+Expect eight PASS lines from the first command. See the [reproduction guide](docs/REPRODUCE.md), [original comparison](reports/m0-m1.en.md) and [recovery experiments](reports/m2.en.md).
+
+## Privacy and feedback
+
+The exercises run locally. A host assistant may process anything you share with it under its own settings. Keep checkpoints, cards and logs private. Review [privacy](PRIVACY.md), [sources](SOURCES.md) and [version history](CHANGELOG.md) before sharing. The [MIT license](LICENSE) permits commercial use of the original materials. Retain the copyright and permission notices when redistributing copies or substantial portions.
+
+Contact Mingjia Liu at <mingjial@smu.edu> or [open an issue](https://github.com/adlerliu27-ai/agent-context-planner/issues). Include your version, operating system and a minimal example. Remove personal paths, private text and credentials.
